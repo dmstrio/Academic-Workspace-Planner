@@ -1,0 +1,37 @@
+# dependencies & build output
+node_modules/
+dist/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Cloudflare local state (local D1 sqlite, caches)
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+
+# generated
+worker-configuration.d.ts.bak
+
+# secrets / keys — never commit
+*.pem
+*.key
+*.p8
+credentials*.json
+client_secret*.json
+service-account*.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# logs
+*.log
+npm-debug.log*

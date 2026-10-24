@@ -1,0 +1,29 @@
+# Local-only Worker variables for `npm run dev`. Copy to `.dev.vars` (gitignored).
+# NEVER put real production secrets here or in git. Production secrets are injected
+# with `wrangler secret put <NAME>` ONLY after explicit user approval (see docs/SECURITY_ZERO_COST.md).
+#
+# M1 needs none of these. They are listed so future milestones have a single reference.
+
+# Environment label shown by /api/health (local | staging | production)
+APP_ENV=local
+
+# --- M3 Auth (pending ADR-001 confirmation) ---
+# Comma-separated allowlist of emails permitted to create an account (private app).
+# ALLOWED_EMAILS=
+# One-time setup token required to register the first passkey on a fresh database.
+# SETUP_TOKEN=
+
+# --- M5/M7 Google OAuth (only after user completes Google Cloud consent setup) ---
+# GOOGLE_CLIENT_ID=
+# GOOGLE_CLIENT_SECRET=
+# 32-byte base64 key for AES-GCM encryption of OAuth tokens at rest.
+# TOKEN_ENCRYPTION_KEY=
+
+# --- M6 Web Push ---
+# VAPID_PUBLIC_KEY=
+# VAPID_PRIVATE_KEY=
+# VAPID_SUBJECT=mailto:you@example.invalid
+
+# --- M7 Gemini (Free Tier project ONLY; no billing attached) ---
+# GEMINI_API_KEY=
+# GEMINI_MODEL=gemini-3.5-flash-lite

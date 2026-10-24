@@ -1,0 +1,16 @@
+{
+  "name": "Aulia's academy",
+  "short_name": "Aulia's academy",
+  "description": "Prototype interaktif pengelolaan kuliah Aulia.",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff9fc",
+  "theme_color": "#fff9fc",
+  "lang": "id",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}
