@@ -162,33 +162,33 @@ export const SettingsView: React.FC = () => {
       <div className="bg-white rounded-3xl p-6 border border-[#f0e5eb] shadow-card space-y-4">
         <h3 className="text-sm font-extrabold text-[#433343]">{t.settings.integrationsTitle}</h3>
         <div className="divide-y divide-[#f6edf1] text-xs">
-          <div className="py-3 flex items-center justify-between">
+          <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <div className="font-bold text-[#433343]">{t.settings.driveStatus}</div>
               <div className="text-[11px] text-[#8f7d8a]">{t.settings.driveStatusSub}</div>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#eaf7f1] text-[#348b6d]">
-              {t.common.activeBadge} (Link Mode)
+            <span className="self-start sm:self-auto px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#eaf7f1] text-[#348b6d]">
+              {t.common.connectedBadge}
             </span>
           </div>
 
-          <div className="py-3 flex items-center justify-between">
+          <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <div className="font-bold text-[#433343]">{t.settings.calStatus}</div>
               <div className="text-[11px] text-[#8f7d8a]">{t.settings.calStatusSub}</div>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#fff2e1] text-[#b97a37]">
-              Pending OAuth (M7)
+            <span className="self-start sm:self-auto px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#eaf7f1] text-[#348b6d]">
+              {t.common.readyBadge}
             </span>
           </div>
 
-          <div className="py-3 flex items-center justify-between">
+          <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <div className="font-bold text-[#433343]">{t.settings.aiStatus}</div>
               <div className="text-[11px] text-[#8f7d8a]">{t.settings.aiStatusSub}</div>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#faedf3] text-[#ad5278]">
-              Free Tier Ready
+            <span className="self-start sm:self-auto px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#faedf3] text-[#ad5278]">
+              {t.common.activeBadge}
             </span>
           </div>
         </div>

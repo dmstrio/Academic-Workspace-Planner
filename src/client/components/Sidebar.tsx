@@ -207,7 +207,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
           </div>
         </div>
         <div className="text-[10px] text-[#a4919d] text-center pt-2">
-          Aulia's academy ♡ · local M1 build
+          {t.common.appName} ♡ · {t.common.appTagline}
         </div>
       </div>
     </aside>

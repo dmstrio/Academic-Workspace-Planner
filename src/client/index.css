@@ -23,12 +23,17 @@
   color-scheme: light;
 }
 
-body {
+html, body {
   font-family: var(--font-sans);
   background-color: var(--color-brand-bg);
   color: var(--color-brand-text);
   margin: 0;
+  padding: 0;
+  max-width: 100%;
+  width: 100%;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* iOS Safe Area Utilities */

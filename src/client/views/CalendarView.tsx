@@ -98,7 +98,7 @@ export const CalendarView: React.FC = () => {
       </div>
 
       {/* Month Subheader */}
-      <div className="flex items-center justify-between bg-white rounded-2xl p-4 border border-[#f0e5eb] shadow-card">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl p-4 border border-[#f0e5eb] shadow-card">
         <div className="flex items-center gap-3">
           <button
             onClick={() => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1))}
@@ -115,7 +115,7 @@ export const CalendarView: React.FC = () => {
           </button>
         </div>
 
-        <div className="flex items-center gap-4 text-[11px] text-[#8f7d8a]">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-[11px] text-[#8f7d8a]">
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-[#d46e97]" /> {t.nav.courses}
           </span>
@@ -133,7 +133,7 @@ export const CalendarView: React.FC = () => {
         <div className="bg-white rounded-3xl border border-[#f0e5eb] overflow-hidden shadow-card">
           <div className="grid grid-cols-7 border-b border-[#f0e5eb] bg-[#fdfafd] text-center">
             {daysOfWeek.map((d) => (
-              <div key={d} className="py-2.5 text-[11px] font-bold text-[#a48b9a]">
+              <div key={d} className="py-2.5 text-[10px] sm:text-[11px] font-bold text-[#a48b9a]">
                 {d}
               </div>
             ))}
@@ -151,14 +151,14 @@ export const CalendarView: React.FC = () => {
               return (
                 <div
                   key={idx}
-                  className={`min-h-[110px] p-2 flex flex-col transition-colors ${
+                  className={`min-h-[75px] sm:min-h-[110px] p-1 sm:p-2 flex flex-col transition-colors ${
                     !d ? 'bg-[#faf7f9]/50' : 'bg-white hover:bg-[#fffafc]'
                   }`}
                 >
                   {d && (
                     <div className="flex justify-between items-center mb-1">
                       <span
-                        className={`w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center ${
+                        className={`w-5 h-5 sm:w-6 sm:h-6 rounded-lg text-[10px] sm:text-xs font-bold flex items-center justify-center ${
                           isToday ? 'bg-[#d46e97] text-white shadow-xs' : 'text-[#594253]'
                         }`}
                       >
@@ -172,7 +172,7 @@ export const CalendarView: React.FC = () => {
                     {dayTasks.map((t) => (
                       <div
                         key={t.id}
-                        className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#f4effc] text-[#8062ab] truncate"
+                        className="text-[8px] sm:text-[9px] font-bold px-1 sm:px-1.5 py-0.5 rounded bg-[#f4effc] text-[#8062ab] truncate"
                         title={t.title}
                       >
                         ✓ {t.title}
@@ -181,15 +181,15 @@ export const CalendarView: React.FC = () => {
                     {dayPresentations.map((p) => (
                       <div
                         key={p.id}
-                        className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#fff0df] text-[#a87739] truncate"
+                        className="text-[8px] sm:text-[9px] font-bold px-1 sm:px-1.5 py-0.5 rounded bg-[#fff0df] text-[#a87739] truncate"
                         title={p.title}
                       >
                         🎤 {p.title}
                       </div>
                     ))}
                     {d === 24 && (
-                      <div className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#fae6ee] text-[#b34e77] truncate">
-                        📚 Riset Keuangan (08:00)
+                      <div className="text-[8px] sm:text-[9px] font-bold px-1 sm:px-1.5 py-0.5 rounded bg-[#fae6ee] text-[#b34e77] truncate">
+                        📚 Komunikasi Massa (08:00)
                       </div>
                     )}
                   </div>

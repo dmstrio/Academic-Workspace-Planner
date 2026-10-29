@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Sidebar } from './components/Sidebar';
 import { BottomNav } from './components/BottomNav';
-import { StatusBadge } from './components/StatusBadge';
 import { Brand } from './components/Brand';
 import { QuickAddModal } from './components/QuickAddModal';
 
@@ -18,27 +17,9 @@ import { AuliaAiView } from './views/AuliaAiView';
 import { NotificationsView } from './views/NotificationsView';
 import { SettingsView } from './views/SettingsView';
 
-interface HealthData {
-  status: string;
-  app: string;
-  version: string;
-  environment: string;
-  database: {
-    provider: string;
-    status: string;
-  };
-  limitsCompliance: {
-    zeroCost: boolean;
-    workerCpuBudget: string;
-    authApproach?: string;
-  };
-}
-
 const MainWorkspace: React.FC = () => {
   const { state, language, setLanguage, t } = useApp();
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
-  const [health, setHealth] = useState<HealthData | null>(null);
-  const [healthLoading, setHealthLoading] = useState<boolean>(false);
   const [quickAddOpen, setQuickAddOpen] = useState<boolean>(false);
 
   const tabTitles: Record<string, string> = {
@@ -53,38 +34,6 @@ const MainWorkspace: React.FC = () => {
     ai: t.nav.ai,
     notifications: t.nav.notifications,
     settings: t.nav.settings,
-  };
-
-  useEffect(() => {
-    let ignore = false;
-    fetch('/api/health')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!ignore && data) {
-          setHealth(data as HealthData);
-        }
-      })
-      .catch((err) => {
-        console.warn('Health check not reachable in standalone client mode', err);
-      });
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
-  const handleManualHealthPing = async () => {
-    setHealthLoading(true);
-    try {
-      const res = await fetch('/api/health');
-      if (res.ok) {
-        const data = (await res.json()) as HealthData;
-        setHealth(data);
-      }
-    } catch (e) {
-      console.warn('Health check error:', e);
-    } finally {
-      setHealthLoading(false);
-    }
   };
 
   const renderActiveView = () => {
@@ -127,30 +76,30 @@ const MainWorkspace: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#fcfafb] text-[#433343]">
+    <div className="flex min-h-screen w-full max-w-full overflow-x-hidden bg-[#fcfafb] text-[#433343]">
       {/* Desktop Sidebar */}
       <Sidebar currentTab={currentTab} onSelectTab={setCurrentTab} />
 
       {/* Main Workspace */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 w-full max-w-full overflow-x-hidden">
         {/* Topbar */}
-        <header className="h-20 bg-white/80 backdrop-blur-md border-b border-[#f0e5eb] px-6 lg:px-10 flex items-center justify-between sticky top-0 z-10">
-          <div className="flex items-center gap-3">
-            <div className="lg:hidden">
+        <header className="h-16 sm:h-20 bg-white/85 backdrop-blur-md border-b border-[#f0e5eb] px-4 sm:px-8 lg:px-10 flex items-center justify-between sticky top-0 z-20 w-full max-w-full">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="lg:hidden flex-shrink-0">
               <Brand compact />
             </div>
-            <div>
-              <div className="text-lg font-extrabold tracking-tight text-[#433343] flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="text-base sm:text-lg font-extrabold tracking-tight text-[#433343] flex items-center gap-1.5 truncate">
                 <span>{tabTitles[currentTab] || t.nav.dashboard}</span>
                 <span className="text-[#d8759b]">♡</span>
               </div>
-              <div className="text-xs text-[#8f7d8a] hidden sm:block">
+              <div className="text-[11px] text-[#8f7d8a] hidden sm:block truncate">
                 {language === 'id' ? 'Jumat, 24 Oktober 2026' : 'Friday, October 24, 2026'} · {state.settings.semester}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 flex-shrink-0">
             {/* Language Toggle Pill */}
             <div className="flex items-center bg-[#fdf2f7] border border-[#f0dce6] rounded-xl p-0.5 shadow-2xs">
               <button
@@ -176,52 +125,14 @@ const MainWorkspace: React.FC = () => {
                 EN
               </button>
             </div>
-
-            <StatusBadge status="LOCAL" label="M2 · All Menus Interactive" />
-            <button
-              onClick={handleManualHealthPing}
-              disabled={healthLoading}
-              title="Ping Cloudflare Worker /api/health"
-              className="px-3 py-1.5 rounded-xl border border-[#ead7e0] bg-white text-[#a65b78] text-xs font-bold hover:bg-[#fff4f8] transition-colors flex items-center gap-1.5 shadow-xs"
-            >
-              <svg
-                className={`w-3.5 h-3.5 ${healthLoading ? 'animate-spin' : ''}`}
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                <path d="M3 3v5h5" />
-                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                <path d="M16 21h5v-5" />
-              </svg>
-              <span>{health ? 'Worker /api/health OK' : 'Ping /api/health'}</span>
-            </button>
           </div>
         </header>
 
         {/* Dynamic View Body */}
-        <main className="flex-1 max-w-6xl w-full mx-auto p-6 lg:p-10 space-y-8 pb-28 lg:pb-12">
-          {renderActiveView()}
-
-          {/* Backend Health Banner */}
-          {health && currentTab === 'dashboard' && (
-            <div className="p-4 rounded-2xl bg-[#fff6fa] border border-[#f0dbe5] text-xs text-[#946f81] space-y-1">
-              <div className="font-bold text-[#b34e77] flex items-center gap-1.5">
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                </svg>
-                <span>Cloudflare Worker & Zero-Cost Architecture Verified</span>
-              </div>
-              <div>
-                Backend: <b>{health.app}</b> v{health.version} ({health.environment}) · Database: <b>{health.database.provider}</b> ({health.database.status})
-              </div>
-              <div>
-                Worker CPU Budget: <b>{health.limitsCompliance.workerCpuBudget}</b> · Auth: <b>{health.limitsCompliance.authApproach}</b> · Zero-paid cost guaranteed.
-              </div>
-            </div>
-          )}
+        <main className="flex-1 w-full max-w-full p-4 sm:p-6 lg:p-10 space-y-6 sm:space-y-8 pb-28 lg:pb-12 overflow-x-hidden">
+          <div className="max-w-6xl w-full mx-auto space-y-6 sm:space-y-8">
+            {renderActiveView()}
+          </div>
         </main>
       </div>
 

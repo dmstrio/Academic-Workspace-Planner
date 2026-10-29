@@ -71,12 +71,12 @@ export const AuliaAiView: React.FC = () => {
         </div>
 
         {/* Quick Prompts */}
-        <div className="pt-4 border-t border-[#f6edf1] flex items-center gap-2 overflow-x-auto pb-2">
+        <div className="pt-3 border-t border-[#f6edf1] flex flex-wrap items-center gap-2">
           {quickPrompts.map((prompt) => (
             <button
               key={prompt}
               onClick={() => sendChatMessage(prompt)}
-              className="px-3 py-1.5 rounded-full bg-[#fdf2f7] hover:bg-[#fae6ee] text-[#b34e77] text-[11px] font-bold whitespace-nowrap border border-[#f6dce7] transition-colors"
+              className="px-3 py-1.5 rounded-full bg-[#fdf2f7] hover:bg-[#fae6ee] text-[#b34e77] text-[11px] font-bold border border-[#f6dce7] transition-colors text-left"
             >
               {prompt}
             </button>
