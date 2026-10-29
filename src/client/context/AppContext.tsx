@@ -1,0 +1,520 @@
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import type {
+  AcademicState,
+  Course,
+  TaskItem,
+  PresentationItem,
+  DriveFileReference,
+  FocusSessionLog,
+  ChatMessage,
+} from '../types/academic';
+
+const STORAGE_KEY = 'aulias_academy_state_v1';
+
+const getInitialSeed = (): AcademicState => {
+  const now = new Date();
+  const formatISO = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const addDays = (d: Date, days: number) => {
+    const copy = new Date(d);
+    copy.setDate(copy.getDate() + days);
+    return copy;
+  };
+
+  const todayStr = formatISO(now);
+
+  return {
+    settings: {
+      userName: 'Aulia',
+      userEmail: 'aulia@example.com',
+      semester: 'Semester Ganjil 2026/2027',
+      timezone: 'Asia/Jakarta',
+      classReminder: 30,
+      taskReminder: 1440,
+      presReminder: 1440,
+      weekStartsMonday: true,
+      notifEnabled: false,
+    },
+    courses: [
+      {
+        id: 'c1',
+        name: 'Riset Keuangan',
+        code: 'MN401',
+        lecturer: 'Dr. Maya Putri',
+        room: 'Gedung A · R204',
+        color: '#d8759b',
+      },
+      {
+        id: 'c2',
+        name: 'Media dan Identitas',
+        code: 'IK302',
+        lecturer: 'Dr. Nabila',
+        room: 'Gedung B · R302',
+        color: '#a789cf',
+      },
+      {
+        id: 'c3',
+        name: 'Metodologi Penelitian',
+        code: 'MP205',
+        lecturer: 'Dr. Rina',
+        room: 'Gedung A · R201',
+        color: '#7d9ec4',
+      },
+      {
+        id: 'c4',
+        name: 'Statistika Bisnis',
+        code: 'ST210',
+        lecturer: 'Pak Adrian',
+        room: 'Gedung C · Lab 2',
+        color: '#8cbcaa',
+      },
+    ],
+    schedules: [
+      { id: 's1', courseId: 'c1', weekday: 5, start: '08:00', end: '09:40', room: 'Gedung A · R204' },
+      { id: 's2', courseId: 'c2', weekday: 5, start: '13:00', end: '14:40', room: 'Gedung B · R302' },
+      { id: 's3', courseId: 'c3', weekday: 1, start: '10:00', end: '11:40', room: 'Gedung A · R201' },
+      { id: 's4', courseId: 'c4', weekday: 3, start: '09:00', end: '10:40', room: 'Gedung C · Lab 2' },
+      { id: 's5', courseId: 'c1', weekday: 2, start: '13:00', end: '14:40', room: 'Gedung A · R204' },
+    ],
+    exceptions: [],
+    tasks: [
+      {
+        id: 't1',
+        courseId: 'c1',
+        title: 'Revisi proposal penelitian',
+        description: 'Perbaiki tinjauan pustaka dan metodologi sesuai catatan dosen.',
+        due: `${formatISO(addDays(now, 1))}T23:59`,
+        priority: 'High',
+        status: 'In Progress',
+        reminderOffsetMinutes: 1440,
+        checklist: [
+          { id: 'chk-1', title: 'Cari 5 jurnal terindeks Scopus', done: true },
+          { id: 'chk-2', title: 'Perbaiki bab 2 kerangka teoritis', done: true },
+          { id: 'chk-3', title: 'Tulis metodologi penelitian kuantitatif', done: false },
+        ],
+      },
+      {
+        id: 't2',
+        courseId: 'c2',
+        title: 'Ringkasan teori identitas digital',
+        description: 'Minimal 2 halaman mengulas konsep self-presentation di media sosial.',
+        due: `${formatISO(addDays(now, 3))}T20:00`,
+        priority: 'Medium',
+        status: 'To Do',
+        reminderOffsetMinutes: 1440,
+        checklist: [
+          { id: 'chk-4', title: 'Baca buku Erving Goffman', done: true },
+          { id: 'chk-5', title: 'Tulis draft ringkasan', done: false },
+        ],
+      },
+      {
+        id: 't3',
+        courseId: 'c4',
+        title: 'Latihan soal regresi linier',
+        description: 'Kerjakan 10 soal pada modul praktikum menggunakan SPSS/R.',
+        due: `${formatISO(addDays(now, 6))}T18:00`,
+        priority: 'Medium',
+        status: 'To Do',
+        reminderOffsetMinutes: 1440,
+      },
+      {
+        id: 't4',
+        courseId: 'c3',
+        title: 'Outline penelitian awal',
+        description: 'Rancangan awal judul dan rumusan masalah.',
+        due: `${formatISO(addDays(now, -2))}T17:00`,
+        priority: 'Low',
+        status: 'Completed',
+        completedAt: new Date().toISOString(),
+        reminderOffsetMinutes: 1440,
+      },
+    ],
+    presentations: [
+      {
+        id: 'p1',
+        courseId: 'c2',
+        title: 'Identitas dan Partisipasi Digital',
+        topic: 'Analisis Fenomena Persona Daring pada Gen Z',
+        startsAt: `${formatISO(addDays(now, 5))}T10:00`,
+        endsAt: `${formatISO(addDays(now, 5))}T11:00`,
+        location: 'Ruang 302',
+        members: 'Aulia, Alya, Rany',
+        description: 'Presentasi kelompok mengenai studi kasus self-disclosure di TikTok.',
+        status: 'Upcoming',
+        checklist: [
+          { id: 'pch-1', title: 'Kumpulkan referensi jurnal', done: true },
+          { id: 'pch-2', title: 'Buat kerangka slide Canva', done: true },
+          { id: 'pch-3', title: 'Finalisasi materi & data empiris', done: false },
+          { id: 'pch-4', title: 'Latihan presentasi kelompok', done: false },
+        ],
+      },
+      {
+        id: 'p2',
+        courseId: 'c1',
+        title: 'Analisis Kebijakan Dividen',
+        topic: 'Dampak Dividend Payout Ratio terhadap Nilai Perusahaan',
+        startsAt: `${formatISO(addDays(now, 12))}T09:00`,
+        endsAt: `${formatISO(addDays(now, 12))}T10:00`,
+        location: 'Ruang 204',
+        members: 'Aulia (Individual)',
+        description: 'Presentasi mandiri dengan bedah laporan keuangan 3 emiten IDX.',
+        status: 'Upcoming',
+        checklist: [
+          { id: 'pch-5', title: 'Unduh laporan tahunan emiten', done: true },
+          { id: 'pch-6', title: 'Hitung rasio keuangan', done: false },
+          { id: 'pch-7', title: 'Latihan presentasi', done: false },
+        ],
+      },
+    ],
+    files: [
+      {
+        id: 'f1',
+        courseId: 'c1',
+        title: 'Silabus & Kontrak Kuliah Riset Keuangan',
+        driveUrl: 'https://drive.google.com/file/d/example-silabus-riset-keuangan/view',
+        mimeType: 'application/pdf',
+        source: 'LINK',
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: 'f2',
+        courseId: 'c2',
+        presentationId: 'p1',
+        title: 'Draft Slide Identitas Digital (Canva/Drive)',
+        driveUrl: 'https://drive.google.com/file/d/example-slide-identitas-digital/view',
+        mimeType: 'application/vnd.google-apps.presentation',
+        source: 'LINK',
+        createdAt: new Date().toISOString(),
+      },
+    ],
+    focusLogs: [
+      { id: 'fl-1', date: todayStr, minutes: 25, courseId: 'c1', createdAt: new Date().toISOString() },
+      { id: 'fl-2', date: formatISO(addDays(now, -1)), minutes: 50, courseId: 'c2', createdAt: new Date().toISOString() },
+      { id: 'fl-3', date: formatISO(addDays(now, -2)), minutes: 25, courseId: 'c4', createdAt: new Date().toISOString() },
+      { id: 'fl-4', date: formatISO(addDays(now, -3)), minutes: 75, courseId: 'c1', createdAt: new Date().toISOString() },
+    ],
+    notifications: [
+      {
+        id: 'notif-1',
+        title: 'Selamat datang di Aulia\'s academy ♡',
+        message: 'Ini adalah private academic organizer kamu. Semua menu sekarang interaktif!',
+        date: new Date().toISOString(),
+        read: false,
+        type: 'general',
+      },
+      {
+        id: 'notif-2',
+        title: 'Deadline tugas besok',
+        message: 'Revisi proposal penelitian (Riset Keuangan) jatuh tempo besok pukul 23:59.',
+        date: new Date(Date.now() - 3600000).toISOString(),
+        read: false,
+        type: 'task',
+      },
+    ],
+    chatHistory: [
+      {
+        id: 'msg-1',
+        role: 'assistant',
+        text: 'Hai Aulia! ♡ Aku siap membantu mengatur jadwal kuliah dan tugasmu. Tanyakan apa saja seperti jadwal hari ini, prioritas tugas, atau saran belajar.',
+        timestamp: new Date().toISOString(),
+      },
+    ],
+  };
+};
+
+interface AppContextType {
+  state: AcademicState;
+  // Tasks
+  toggleTask: (taskId: string) => void;
+  addTask: (task: Omit<TaskItem, 'id'>) => void;
+  deleteTask: (taskId: string) => void;
+  // Courses
+  addCourse: (course: Omit<Course, 'id'>) => void;
+  deleteCourse: (courseId: string) => void;
+  // Presentations
+  addPresentation: (presentation: Omit<PresentationItem, 'id'>) => void;
+  togglePresentationChecklist: (presId: string, checkId: string) => void;
+  deletePresentation: (presId: string) => void;
+  // Files
+  addFileReference: (file: Omit<DriveFileReference, 'id' | 'createdAt'>) => void;
+  deleteFileReference: (fileId: string) => void;
+  // Focus
+  logFocusSession: (minutes: number, courseId?: string) => void;
+  // Notifications
+  markAllNotificationsRead: () => void;
+  clearNotifications: () => void;
+  // Chat
+  sendChatMessage: (text: string) => void;
+  // Settings & Reset
+  updateSettings: (settings: Partial<AcademicState['settings']>) => void;
+  resetToDefault: () => void;
+}
+
+const AppContext = createContext<AppContextType | null>(null);
+
+export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [state, setState] = useState<AcademicState>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        return JSON.parse(saved);
+      }
+    } catch (e) {
+      console.warn('Failed to parse saved state from localStorage', e);
+    }
+    return getInitialSeed();
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.warn('Failed to save state to localStorage', e);
+    }
+  }, [state]);
+
+  const toggleTask = (taskId: string) => {
+    setState((prev) => ({
+      ...prev,
+      tasks: prev.tasks.map((t) => {
+        if (t.id === taskId) {
+          const nextStatus = t.status === 'Completed' ? 'To Do' : 'Completed';
+          return {
+            ...t,
+            status: nextStatus,
+            completedAt: nextStatus === 'Completed' ? new Date().toISOString() : undefined,
+          };
+        }
+        return t;
+      }),
+    }));
+  };
+
+  const addTask = (newTask: Omit<TaskItem, 'id'>) => {
+    const item: TaskItem = {
+      ...newTask,
+      id: `task-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    };
+    setState((prev) => ({
+      ...prev,
+      tasks: [item, ...prev.tasks],
+      notifications: [
+        {
+          id: `notif-${Date.now()}`,
+          title: 'Tugas Baru Ditambahkan',
+          message: `"${item.title}" berhasil dijadwalkan untuk deadline ${item.due.slice(0, 10)}.`,
+          date: new Date().toISOString(),
+          read: false,
+          type: 'task',
+        },
+        ...prev.notifications,
+      ],
+    }));
+  };
+
+  const deleteTask = (taskId: string) => {
+    setState((prev) => ({
+      ...prev,
+      tasks: prev.tasks.filter((t) => t.id !== taskId),
+    }));
+  };
+
+  const addCourse = (newCourse: Omit<Course, 'id'>) => {
+    const item: Course = {
+      ...newCourse,
+      id: `c-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    };
+    setState((prev) => ({
+      ...prev,
+      courses: [...prev.courses, item],
+    }));
+  };
+
+  const deleteCourse = (courseId: string) => {
+    setState((prev) => ({
+      ...prev,
+      courses: prev.courses.filter((c) => c.id !== courseId),
+      schedules: prev.schedules.filter((s) => s.courseId !== courseId),
+    }));
+  };
+
+  const addPresentation = (newPres: Omit<PresentationItem, 'id'>) => {
+    const item: PresentationItem = {
+      ...newPres,
+      id: `pres-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    };
+    setState((prev) => ({
+      ...prev,
+      presentations: [item, ...prev.presentations],
+    }));
+  };
+
+  const togglePresentationChecklist = (presId: string, checkId: string) => {
+    setState((prev) => ({
+      ...prev,
+      presentations: prev.presentations.map((p) => {
+        if (p.id === presId) {
+          return {
+            ...p,
+            checklist: p.checklist.map((c) => (c.id === checkId ? { ...c, done: !c.done } : c)),
+          };
+        }
+        return p;
+      }),
+    }));
+  };
+
+  const deletePresentation = (presId: string) => {
+    setState((prev) => ({
+      ...prev,
+      presentations: prev.presentations.filter((p) => p.id !== presId),
+    }));
+  };
+
+  const addFileReference = (newFile: Omit<DriveFileReference, 'id' | 'createdAt'>) => {
+    const item: DriveFileReference = {
+      ...newFile,
+      id: `file-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+    };
+    setState((prev) => ({
+      ...prev,
+      files: [item, ...prev.files],
+    }));
+  };
+
+  const deleteFileReference = (fileId: string) => {
+    setState((prev) => ({
+      ...prev,
+      files: prev.files.filter((f) => f.id !== fileId),
+    }));
+  };
+
+  const logFocusSession = (minutes: number, courseId?: string) => {
+    const formatISO = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const item: FocusSessionLog = {
+      id: `fl-${Date.now()}`,
+      date: formatISO(new Date()),
+      minutes,
+      courseId,
+      createdAt: new Date().toISOString(),
+    };
+    setState((prev) => ({
+      ...prev,
+      focusLogs: [item, ...prev.focusLogs],
+      notifications: [
+        {
+          id: `notif-${Date.now()}`,
+          title: 'Sesi Fokus Selesai! 🎉',
+          message: `Kamu telah menyelesaikan sesi belajar ${minutes} menit. Kerja bagus! ♡`,
+          date: new Date().toISOString(),
+          read: false,
+          type: 'general',
+        },
+        ...prev.notifications,
+      ],
+    }));
+  };
+
+  const markAllNotificationsRead = () => {
+    setState((prev) => ({
+      ...prev,
+      notifications: prev.notifications.map((n) => ({ ...n, read: true })),
+    }));
+  };
+
+  const clearNotifications = () => {
+    setState((prev) => ({
+      ...prev,
+      notifications: [],
+    }));
+  };
+
+  const sendChatMessage = (text: string) => {
+    const userMsg: ChatMessage = {
+      id: `msg-${Date.now()}`,
+      role: 'user',
+      text,
+      timestamp: new Date().toISOString(),
+    };
+
+    // Simulated rule-based AI answer referencing real state (transparently labeled)
+    const lower = text.toLowerCase();
+    let reply = 'Aku mencatat pertanyaanmu! Coba tanyakan tugas terdekat, jadwal hari ini, atau tips belajar.';
+
+    if (lower.includes('tugas') || lower.includes('deadline') || lower.includes('prioritas')) {
+      const active = state.tasks.filter((t) => t.status !== 'Completed');
+      if (active.length === 0) {
+        reply = 'Semua tugasmu sudah selesai! Hebat sekali, kamu bisa santai atau mempersiapkan presentasi. ♡';
+      } else {
+        const list = active.slice(0, 3).map((t, idx) => `${idx + 1}. **${t.title}** (Prioritas: ${t.priority}, Due: ${t.due.slice(0, 10)})`).join('\n');
+        reply = `Berikut daftar tugas aktif terdekat yang perlu kamu selesaikan:\n\n${list}\n\nSaran: Kerjakan yang berprioritas Tinggi lebih dahulu! ✨`;
+      }
+    } else if (lower.includes('jadwal') || lower.includes('kuliah') || lower.includes('hari ini')) {
+      reply = `Untuk semester ${state.settings.semester}, kamu memiliki ${state.courses.length} mata kuliah aktif:\n\n` +
+        state.courses.map((c) => `• **${c.name}** (${c.code || '-'}) — ${c.lecturer || 'Dosen'} @ ${c.room || '-'}`).join('\n');
+    } else if (lower.includes('fokus') || lower.includes('belajar')) {
+      const totalMinutes = state.focusLogs.reduce((acc, curr) => acc + curr.minutes, 0);
+      reply = `Total waktu fokus belajar yang tercatat adalah **${totalMinutes} menit**. Rekomendasi: Gunakan teknik Pomodoro 25 menit dengan istirahat 5 menit untuk menjaga konsentrasi. ♡`;
+    }
+
+    const aiMsg: ChatMessage = {
+      id: `msg-${Date.now() + 1}`,
+      role: 'assistant',
+      text: reply,
+      timestamp: new Date().toISOString(),
+    };
+
+    setState((prev) => ({
+      ...prev,
+      chatHistory: [...prev.chatHistory, userMsg, aiMsg],
+    }));
+  };
+
+  const updateSettings = (newSettings: Partial<AcademicState['settings']>) => {
+    setState((prev) => ({
+      ...prev,
+      settings: { ...prev.settings, ...newSettings },
+    }));
+  };
+
+  const resetToDefault = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    setState(getInitialSeed());
+  };
+
+  return (
+    <AppContext.Provider
+      value={{
+        state,
+        toggleTask,
+        addTask,
+        deleteTask,
+        addCourse,
+        deleteCourse,
+        addPresentation,
+        togglePresentationChecklist,
+        deletePresentation,
+        addFileReference,
+        deleteFileReference,
+        logFocusSession,
+        markAllNotificationsRead,
+        clearNotifications,
+        sendChatMessage,
+        updateSettings,
+        resetToDefault,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  );
+};
+
+export const useApp = () => {
+  const context = useContext(AppContext);
+  if (!context) {
+    throw new Error('useApp must be used within an AppProvider');
+  }
+  return context;
+};

@@ -1,0 +1,238 @@
+import React, { useState } from 'react';
+import { useApp } from '../context/AppContext';
+
+export const CoursesView: React.FC = () => {
+  const { state, addCourse, deleteCourse } = useApp();
+  const [modalOpen, setModalOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [code, setCode] = useState('');
+  const [lecturer, setLecturer] = useState('');
+  const [room, setRoom] = useState('');
+  const [color, setColor] = useState('#d8759b');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    addCourse({
+      name: name.trim(),
+      code: code.trim().toUpperCase(),
+      lecturer: lecturer.trim(),
+      room: room.trim(),
+      color,
+    });
+    setName('');
+    setCode('');
+    setLecturer('');
+    setRoom('');
+    setModalOpen(false);
+  };
+
+  const colorPalette = ['#d8759b', '#a789cf', '#7d9ec4', '#8cbcaa', '#e6a7bd', '#d4a16b'];
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="text-[11px] font-extrabold uppercase tracking-widest text-[#bb7593]">
+            SEMESTER GANJIL 2026/2027
+          </div>
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#433343] mt-1">
+            Mata Kuliah
+          </h1>
+          <p className="text-xs text-[#8f7d8a] mt-1">
+            Daftar perkuliahan aktif, dosen pengampu, dan ruangan kelas.
+          </p>
+        </div>
+
+        <button
+          onClick={() => setModalOpen(true)}
+          className="px-4 py-2.5 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d] transition-transform active:scale-95 shadow-sm flex items-center gap-2 self-start sm:self-auto"
+        >
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>Tambah Mata Kuliah</span>
+        </button>
+      </div>
+
+      {/* Courses Cards Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {state.courses.map((course) => {
+          const courseSchedules = state.schedules.filter((s) => s.courseId === course.id);
+          const courseTasks = state.tasks.filter((t) => t.courseId === course.id);
+
+          return (
+            <div
+              key={course.id}
+              className="bg-white rounded-3xl p-6 border border-[#f0e5eb] shadow-card flex flex-col justify-between hover:border-[#e9ccd9] transition-all"
+            >
+              <div className="space-y-4">
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-extrabold text-sm shadow-xs"
+                      style={{ backgroundColor: course.color }}
+                    >
+                      {course.code ? course.code.slice(0, 2) : 'MK'}
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-extrabold text-[#433343] leading-snug">
+                        {course.name}
+                      </h3>
+                      <div className="text-[10px] font-bold text-[#8f7d8a]">{course.code}</div>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => deleteCourse(course.id)}
+                    className="w-7 h-7 rounded-lg border border-[#f0e5eb] flex items-center justify-center text-[#ca7595] hover:bg-[#fff0f1] transition-colors"
+                    title="Hapus mata kuliah"
+                  >
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div className="space-y-1.5 text-xs text-[#8f7d8a] pt-1">
+                  <div className="flex items-center gap-2">
+                    <span>👩‍🏫</span>
+                    <span className="truncate">{course.lecturer || 'Dosen Pengampu'}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span>📍</span>
+                    <span className="truncate">{course.room || 'Ruangan belum diatur'}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span>🕒</span>
+                    <span>{courseSchedules.length} jadwal rutin per minggu</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-[#f6edf1] mt-4 flex items-center justify-between text-[11px]">
+                <span className="font-bold text-[#b34e77]">
+                  {courseTasks.length} tugas terhubung
+                </span>
+                <span className="text-[10px] text-[#8f7d8a]">Semester Aktif</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Add Course Modal */}
+      {modalOpen && (
+        <div className="fixed inset-0 bg-[#362331]/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <form
+            onSubmit={handleSubmit}
+            className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-[#433343]">Tambah Mata Kuliah</h3>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="w-8 h-8 rounded-xl border border-[#f0e5eb] flex items-center justify-center text-[#8f7d8a] hover:bg-[#fff4f8]"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                  Nama Mata Kuliah *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Contoh: Manajemen Strategik"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee]"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                    Kode Kuliah
+                  </label>
+                  <input
+                    type="text"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    placeholder="MN501"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                    Ruangan
+                  </label>
+                  <input
+                    type="text"
+                    value={room}
+                    onChange={(e) => setRoom(e.target.value)}
+                    placeholder="Gedung B · R201"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                  Dosen Pengampu
+                </label>
+                <input
+                  type="text"
+                  value={lecturer}
+                  onChange={(e) => setLecturer(e.target.value)}
+                  placeholder="Dr. Nama Dosen"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-[#433343] mb-1.5">
+                  Warna Label
+                </label>
+                <div className="flex items-center gap-2">
+                  {colorPalette.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setColor(c)}
+                      className={`w-7 h-7 rounded-full transition-transform ${
+                        color === c ? 'scale-110 ring-2 ring-offset-2 ring-[#d8759b]' : ''
+                      }`}
+                      style={{ backgroundColor: c }}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="px-4 py-2 rounded-xl border border-[#ead7e0] text-[#a65b78] text-xs font-bold hover:bg-[#fff4f8]"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d]"
+              >
+                Simpan
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+};

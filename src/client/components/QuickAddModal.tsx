@@ -1,0 +1,351 @@
+import React, { useState } from 'react';
+import { useApp } from '../context/AppContext';
+
+export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
+  isOpen,
+  onClose,
+}) => {
+  const { state, addTask, addCourse, addPresentation, addFileReference } = useApp();
+  const [activeTab, setActiveTab] = useState<'task' | 'course' | 'presentation' | 'file'>('task');
+
+  // Task form
+  const [taskTitle, setTaskTitle] = useState('');
+  const [taskCourseId, setTaskCourseId] = useState('');
+  const [taskDueDate, setTaskDueDate] = useState('');
+  const [taskPriority, setTaskPriority] = useState<'High' | 'Medium' | 'Low'>('Medium');
+
+  // Course form
+  const [courseName, setCourseName] = useState('');
+  const [courseCode, setCourseCode] = useState('');
+
+  // Presentation form
+  const [presTitle, setPresTitle] = useState('');
+  const [presDate, setPresDate] = useState('');
+
+  // File form
+  const [fileTitle, setFileTitle] = useState('');
+  const [fileUrl, setFileUrl] = useState('');
+
+  if (!isOpen) return null;
+
+  const handleTaskSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!taskTitle.trim() || !taskDueDate) return;
+    addTask({
+      title: taskTitle.trim(),
+      courseId: taskCourseId || undefined,
+      due: `${taskDueDate}T23:59`,
+      priority: taskPriority,
+      status: 'To Do',
+      reminderOffsetMinutes: 1440,
+    });
+    setTaskTitle('');
+    setTaskDueDate('');
+    onClose();
+  };
+
+  const handleCourseSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!courseName.trim()) return;
+    addCourse({
+      name: courseName.trim(),
+      code: courseCode.trim().toUpperCase(),
+      lecturer: 'Dosen Pengampu',
+      color: '#d8759b',
+    });
+    setCourseName('');
+    setCourseCode('');
+    onClose();
+  };
+
+  const handlePresSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!presTitle.trim() || !presDate) return;
+    addPresentation({
+      title: presTitle.trim(),
+      startsAt: `${presDate}T10:00`,
+      endsAt: `${presDate}T11:00`,
+      status: 'Upcoming',
+      checklist: [
+        { id: `c-${Date.now()}-1`, title: 'Persiapan Slide', done: false },
+        { id: `c-${Date.now()}-2`, title: 'Latihan Presentasi', done: false },
+      ],
+    });
+    setPresTitle('');
+    setPresDate('');
+    onClose();
+  };
+
+  const handleFileSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fileTitle.trim() || !fileUrl.trim()) return;
+    addFileReference({
+      title: fileTitle.trim(),
+      driveUrl: fileUrl.trim(),
+      source: 'LINK',
+    });
+    setFileTitle('');
+    setFileUrl('');
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 bg-[#362331]/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
+        {/* Modal Header */}
+        <div className="flex items-center justify-between">
+          <h3 className="text-base font-extrabold text-[#433343]">Tambah Kegiatan Baru</h3>
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-xl border border-[#f0e5eb] flex items-center justify-center text-[#8f7d8a] hover:bg-[#fff4f8]"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* Tab Selection */}
+        <div className="flex p-1 bg-[#f7eff3] rounded-2xl border border-[#eedfe5] gap-1">
+          <button
+            type="button"
+            onClick={() => setActiveTab('task')}
+            className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              activeTab === 'task' ? 'bg-white text-[#ab5176] shadow-xs' : 'text-[#a28b98]'
+            }`}
+          >
+            Tugas
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('course')}
+            className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              activeTab === 'course' ? 'bg-white text-[#ab5176] shadow-xs' : 'text-[#a28b98]'
+            }`}
+          >
+            Kuliah
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('presentation')}
+            className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              activeTab === 'presentation' ? 'bg-white text-[#ab5176] shadow-xs' : 'text-[#a28b98]'
+            }`}
+          >
+            Presentasi
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('file')}
+            className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              activeTab === 'file' ? 'bg-white text-[#ab5176] shadow-xs' : 'text-[#a28b98]'
+            }`}
+          >
+            Drive
+          </button>
+        </div>
+
+        {/* Form Body */}
+        {activeTab === 'task' && (
+          <form onSubmit={handleTaskSubmit} className="space-y-3">
+            <div>
+              <label className="block text-[11px] font-bold text-[#433343] mb-1">Judul Tugas *</label>
+              <input
+                type="text"
+                required
+                value={taskTitle}
+                onChange={(e) => setTaskTitle(e.target.value)}
+                placeholder="Nama tugas..."
+                className="w-full px-3.5 py-2 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad]"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-[#433343] mb-1">Mata Kuliah</label>
+              <select
+                value={taskCourseId}
+                onChange={(e) => setTaskCourseId(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-[#e9dfe5] text-xs bg-white"
+              >
+                <option value="">Tanpa Mata Kuliah</option>
+                {state.courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-bold text-[#433343] mb-1">Deadline *</label>
+                <input
+                  type="date"
+                  required
+                  value={taskDueDate}
+                  onChange={(e) => setTaskDueDate(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-[#e9dfe5] text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-[#433343] mb-1">Prioritas</label>
+                <select
+                  value={taskPriority}
+                  onChange={(e) => setTaskPriority(e.target.value as 'High' | 'Medium' | 'Low')}
+                  className="w-full px-3 py-2 rounded-xl border border-[#e9dfe5] text-xs bg-white"
+                >
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 rounded-xl border border-[#ead7e0] text-[#a65b78] text-xs font-bold"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d]"
+              >
+                Tambah Tugas
+              </button>
+            </div>
+          </form>
+        )}
+
+        {activeTab === 'course' && (
+          <form onSubmit={handleCourseSubmit} className="space-y-3">
+            <div>
+              <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                Nama Mata Kuliah *
+              </label>
+              <input
+                type="text"
+                required
+                value={courseName}
+                onChange={(e) => setCourseName(e.target.value)}
+                placeholder="Contoh: Metodologi Penelitian"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#e9dfe5] text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-[#433343] mb-1">Kode Kuliah</label>
+              <input
+                type="text"
+                value={courseCode}
+                onChange={(e) => setCourseCode(e.target.value)}
+                placeholder="MP201"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#e9dfe5] text-xs"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 rounded-xl border border-[#ead7e0] text-[#a65b78] text-xs font-bold"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d]"
+              >
+                Simpan Kuliah
+              </button>
+            </div>
+          </form>
+        )}
+
+        {activeTab === 'presentation' && (
+          <form onSubmit={handlePresSubmit} className="space-y-3">
+            <div>
+              <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                Judul Presentasi *
+              </label>
+              <input
+                type="text"
+                required
+                value={presTitle}
+                onChange={(e) => setPresTitle(e.target.value)}
+                placeholder="Judul topik presentasi..."
+                className="w-full px-3.5 py-2 rounded-xl border border-[#e9dfe5] text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-[#433343] mb-1">Tanggal *</label>
+              <input
+                type="date"
+                required
+                value={presDate}
+                onChange={(e) => setPresDate(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-[#e9dfe5] text-xs"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 rounded-xl border border-[#ead7e0] text-[#a65b78] text-xs font-bold"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d]"
+              >
+                Jadwalkan
+              </button>
+            </div>
+          </form>
+        )}
+
+        {activeTab === 'file' && (
+          <form onSubmit={handleFileSubmit} className="space-y-3">
+            <div>
+              <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                Nama Dokumen *
+              </label>
+              <input
+                type="text"
+                required
+                value={fileTitle}
+                onChange={(e) => setFileTitle(e.target.value)}
+                placeholder="Contoh: Modul 01 Kuliah"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#e9dfe5] text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                URL Google Drive *
+              </label>
+              <input
+                type="url"
+                required
+                value={fileUrl}
+                onChange={(e) => setFileUrl(e.target.value)}
+                placeholder="https://drive.google.com/..."
+                className="w-full px-3.5 py-2 rounded-xl border border-[#e9dfe5] text-xs"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 rounded-xl border border-[#ead7e0] text-[#a65b78] text-xs font-bold"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d]"
+              >
+                Tautkan Drive
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+};

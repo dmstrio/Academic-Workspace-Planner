@@ -1,5 +1,6 @@
 import React from 'react';
 import { Brand } from './Brand';
+import { useApp } from '../context/AppContext';
 
 export interface NavItem {
   id: string;
@@ -15,6 +16,9 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => {
+  const { state } = useApp();
+  const unreadCount = state.notifications.filter((n) => !n.read).length;
+
   const navItems: NavItem[] = [
     {
       id: 'dashboard',
@@ -113,7 +117,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
       id: 'notifications',
       label: 'Notifications',
       category: 'Preferences',
-      badge: 1,
+      badge: unreadCount,
       icon: (
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 10h18c0-2-3-3-3-10M10 21h4" />
