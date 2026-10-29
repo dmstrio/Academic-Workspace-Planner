@@ -1,13 +1,33 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { healthRoute, type Env } from './routes/health';
+import { healthRoute } from './routes/health';
+import { authMiddleware, type AuthUser } from './middleware/auth';
+import { coursesRoute } from './routes/courses';
+import { tasksRoute } from './routes/tasks';
+import { presentationsRoute } from './routes/presentations';
+import { filesRoute } from './routes/files';
+import { focusRoute } from './routes/focus';
+import { notificationsRoute } from './routes/notifications';
+import { aiRoute, type AiEnv } from './routes/ai';
+import { pushRoute } from './routes/push';
 
-const app = new Hono<{ Bindings: Env }>();
+const app = new Hono<{ Bindings: AiEnv; Variables: { user: AuthUser } }>();
 
 app.use('*', cors());
 
-// Mount API routes
+// Health route (public)
 app.route('/api', healthRoute);
+
+// Authenticated routes
+app.use('/api/*', authMiddleware);
+app.route('/api', coursesRoute);
+app.route('/api', tasksRoute);
+app.route('/api', presentationsRoute);
+app.route('/api', filesRoute);
+app.route('/api', focusRoute);
+app.route('/api', notificationsRoute);
+app.route('/api', aiRoute);
+app.route('/api', pushRoute);
 
 // Fallback for static assets when served inside Cloudflare Workers
 app.all('*', async (c) => {
