@@ -9,7 +9,7 @@ export const tasksRoute = new Hono<{ Bindings: Env; Variables: { user: AuthUser 
 
 tasksRoute.get('/tasks', async (c) => {
   const user = c.get('user');
-  if (!c.env.DB) {
+  if (!c.env?.DB) {
     return c.json({ error: 'Database not bound' }, 503);
   }
   const db = createDb(c.env.DB);
@@ -22,7 +22,7 @@ tasksRoute.get('/tasks', async (c) => {
 
 tasksRoute.post('/tasks', async (c) => {
   const user = c.get('user');
-  if (!c.env.DB) {
+  if (!c.env?.DB) {
     return c.json({ error: 'Database not bound' }, 503);
   }
   const body = await c.req.json();
@@ -49,7 +49,7 @@ tasksRoute.post('/tasks', async (c) => {
 tasksRoute.patch('/tasks/:id/toggle', async (c) => {
   const user = c.get('user');
   const id = c.req.param('id');
-  if (!c.env.DB) {
+  if (!c.env?.DB) {
     return c.json({ error: 'Database not bound' }, 503);
   }
   const db = createDb(c.env.DB);
@@ -82,7 +82,7 @@ tasksRoute.patch('/tasks/:id/toggle', async (c) => {
 tasksRoute.delete('/tasks/:id', async (c) => {
   const user = c.get('user');
   const id = c.req.param('id');
-  if (!c.env.DB) {
+  if (!c.env?.DB) {
     return c.json({ error: 'Database not bound' }, 503);
   }
   const db = createDb(c.env.DB);

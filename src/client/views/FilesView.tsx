@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 export const FilesView: React.FC = () => {
-  const { state, addFileReference, deleteFileReference, t } = useApp();
+  const { state, addFileReference, deleteFileReference, language, t } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [driveUrl, setDriveUrl] = useState('');
@@ -12,14 +12,24 @@ export const FilesView: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !driveUrl.trim()) return;
+    const cleanUrl = driveUrl.trim();
+    if (!title.trim() || !cleanUrl) return;
+
+    if (!cleanUrl.startsWith('https://')) {
+      alert(
+        language === 'id'
+          ? 'Demi keamanan privasi, tautan berkas harus menggunakan protokol HTTPS aman (https://).'
+          : 'For privacy security, links must use a secure HTTPS protocol (https://).'
+      );
+      return;
+    }
 
     addFileReference({
       title: title.trim(),
-      driveUrl: driveUrl.trim(),
+      driveUrl: cleanUrl,
       courseId: courseId || undefined,
       source: 'LINK',
-      mimeType: driveUrl.includes('presentation')
+      mimeType: cleanUrl.includes('presentation')
         ? 'application/vnd.google-apps.presentation'
         : 'application/pdf',
     });

@@ -9,7 +9,7 @@ export const notificationsRoute = new Hono<{ Bindings: Env; Variables: { user: A
 
 notificationsRoute.get('/notifications', async (c) => {
   const user = c.get('user');
-  if (!c.env.DB) {
+  if (!c.env?.DB) {
     return c.json({ error: 'Database not bound' }, 503);
   }
   const db = createDb(c.env.DB);
@@ -24,7 +24,7 @@ notificationsRoute.get('/notifications', async (c) => {
 
 notificationsRoute.post('/notifications/mark-all-read', async (c) => {
   const user = c.get('user');
-  if (!c.env.DB) {
+  if (!c.env?.DB) {
     return c.json({ error: 'Database not bound' }, 503);
   }
   const db = createDb(c.env.DB);
@@ -37,7 +37,7 @@ notificationsRoute.post('/notifications/mark-all-read', async (c) => {
 
 notificationsRoute.delete('/notifications', async (c) => {
   const user = c.get('user');
-  if (!c.env.DB) {
+  if (!c.env?.DB) {
     return c.json({ error: 'Database not bound' }, 503);
   }
   const db = createDb(c.env.DB);

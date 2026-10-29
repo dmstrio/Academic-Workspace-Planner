@@ -252,6 +252,7 @@ interface AppContextType {
   sendChatMessage: (text: string) => void;
   // Settings & Reset
   updateSettings: (settings: Partial<AcademicState['settings']>) => void;
+  importState: (data: AcademicState) => boolean;
   resetToDefault: () => void;
 }
 
@@ -531,6 +532,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     updateSettings({ language: lang });
   };
 
+  const importState = (data: AcademicState): boolean => {
+    if (
+      !data ||
+      typeof data !== 'object' ||
+      !data.settings ||
+      !Array.isArray(data.courses) ||
+      !Array.isArray(data.tasks)
+    ) {
+      return false;
+    }
+    setState(data);
+    return true;
+  };
+
   const resetToDefault = () => {
     localStorage.removeItem(STORAGE_KEY);
     setState(getInitialSeed());
@@ -558,6 +573,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         clearNotifications,
         sendChatMessage,
         updateSettings,
+        importState,
         resetToDefault,
       }}
     >

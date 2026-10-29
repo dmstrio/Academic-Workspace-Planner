@@ -78,10 +78,17 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
 
   const handleFileSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fileTitle.trim() || !fileUrl.trim()) return;
+    const cleanUrl = fileUrl.trim();
+    if (!fileTitle.trim() || !cleanUrl) return;
+
+    if (!cleanUrl.startsWith('https://')) {
+      alert('Tautan berkas harus menggunakan protokol HTTPS (https://).');
+      return;
+    }
+
     addFileReference({
       title: fileTitle.trim(),
-      driveUrl: fileUrl.trim(),
+      driveUrl: cleanUrl,
       source: 'LINK',
     });
     setFileTitle('');

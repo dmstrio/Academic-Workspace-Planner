@@ -9,7 +9,7 @@ export const coursesRoute = new Hono<{ Bindings: Env; Variables: { user: AuthUse
 
 coursesRoute.get('/courses', async (c) => {
   const user = c.get('user');
-  if (!c.env.DB) {
+  if (!c.env?.DB) {
     return c.json({ error: 'Database not bound' }, 503);
   }
   const db = createDb(c.env.DB);
@@ -22,7 +22,7 @@ coursesRoute.get('/courses', async (c) => {
 
 coursesRoute.post('/courses', async (c) => {
   const user = c.get('user');
-  if (!c.env.DB) {
+  if (!c.env?.DB) {
     return c.json({ error: 'Database not bound' }, 503);
   }
   const body = await c.req.json();
@@ -46,7 +46,7 @@ coursesRoute.post('/courses', async (c) => {
 coursesRoute.delete('/courses/:id', async (c) => {
   const user = c.get('user');
   const id = c.req.param('id');
-  if (!c.env.DB) {
+  if (!c.env?.DB) {
     return c.json({ error: 'Database not bound' }, 503);
   }
   const db = createDb(c.env.DB);

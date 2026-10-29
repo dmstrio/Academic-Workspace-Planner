@@ -6,6 +6,7 @@ export const FocusTimerView: React.FC = () => {
   const [mode, setMode] = useState<'focus' | 'short' | 'long'>('focus');
   const [timeLeft, setTimeLeft] = useState(25 * 60);
   const [isRunning, setIsRunning] = useState(false);
+  const [sessionCompletedAlert, setSessionCompletedAlert] = useState(false);
   const timerRef = useRef<number | null>(null);
 
   const presets = {
@@ -14,10 +15,31 @@ export const FocusTimerView: React.FC = () => {
     long: 15 * 60,
   };
 
+  const playGentleChime = () => {
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.3);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 1.2);
+    } catch {
+      // AudioContext unavailable or autoplay blocked
+    }
+  };
+
   const handleSelectMode = (newMode: 'focus' | 'short' | 'long') => {
     setIsRunning(false);
     setMode(newMode);
     setTimeLeft(presets[newMode]);
+    setSessionCompletedAlert(false);
   };
 
   useEffect(() => {
@@ -27,6 +49,8 @@ export const FocusTimerView: React.FC = () => {
           if (prev <= 1) {
             window.clearInterval(timerRef.current!);
             setIsRunning(false);
+            playGentleChime();
+            setSessionCompletedAlert(true);
             if (mode === 'focus') {
               logFocusSession(25);
             }
@@ -107,6 +131,13 @@ export const FocusTimerView: React.FC = () => {
               {t.focus.modeLongBreak} (15m)
             </button>
           </div>
+
+          {/* Session Completed Alert */}
+          {sessionCompletedAlert && (
+            <div className="w-full p-4 rounded-2xl bg-[#eaf7f1] border border-[#a2dfc8] text-[#2c7a5f] text-xs font-bold text-center animate-fade-in shadow-xs">
+              {t.focus.sessionLoggedAlert}
+            </div>
+          )}
 
           {/* Clock Circle */}
           <div className="w-64 h-64 rounded-full border-8 border-[#f1d6e3] bg-[#fffafc] shadow-inner flex flex-col items-center justify-center relative">

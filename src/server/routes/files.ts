@@ -9,7 +9,7 @@ export const filesRoute = new Hono<{ Bindings: Env; Variables: { user: AuthUser 
 
 filesRoute.get('/files', async (c) => {
   const user = c.get('user');
-  if (!c.env.DB) {
+  if (!c.env?.DB) {
     return c.json({ error: 'Database not bound' }, 503);
   }
   const db = createDb(c.env.DB);
@@ -22,10 +22,18 @@ filesRoute.get('/files', async (c) => {
 
 filesRoute.post('/files', async (c) => {
   const user = c.get('user');
-  if (!c.env.DB) {
+  const body = await c.req.json();
+  if (
+    !body.title ||
+    !body.driveUrl ||
+    typeof body.driveUrl !== 'string' ||
+    !body.driveUrl.startsWith('https://')
+  ) {
+    return c.json({ error: 'INVALID_URL', message: 'URL must use secure HTTPS' }, 400);
+  }
+  if (!c.env?.DB) {
     return c.json({ error: 'Database not bound' }, 503);
   }
-  const body = await c.req.json();
   const db = createDb(c.env.DB);
   const now = Date.now();
   const newFile = {

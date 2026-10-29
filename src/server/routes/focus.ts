@@ -9,7 +9,7 @@ export const focusRoute = new Hono<{ Bindings: Env; Variables: { user: AuthUser 
 
 focusRoute.get('/focus-sessions', async (c) => {
   const user = c.get('user');
-  if (!c.env.DB) {
+  if (!c.env?.DB) {
     return c.json({ error: 'Database not bound' }, 503);
   }
   const db = createDb(c.env.DB);
@@ -24,7 +24,7 @@ focusRoute.get('/focus-sessions', async (c) => {
 
 focusRoute.post('/focus-sessions', async (c) => {
   const user = c.get('user');
-  if (!c.env.DB) {
+  if (!c.env?.DB) {
     return c.json({ error: 'Database not bound' }, 503);
   }
   const body = await c.req.json();

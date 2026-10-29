@@ -1,8 +1,15 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 export const SettingsView: React.FC = () => {
-  const { state, updateSettings, resetToDefault, language, setLanguage, t } = useApp();
+  const { state, updateSettings, resetToDefault, importState, language, setLanguage, t } = useApp();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
 
   const handleExportJSON = () => {
     const dataStr = JSON.stringify(state, null, 2);
@@ -13,6 +20,31 @@ export const SettingsView: React.FC = () => {
     a.download = `aulias-academy-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    showToast(language === 'id' ? 'File cadangan JSON berhasil diunduh!' : 'JSON backup file exported successfully!');
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const parsed = JSON.parse(event.target?.result as string);
+        const success = importState(parsed);
+        if (success) {
+          showToast(t.settings.importSuccess);
+        } else {
+          alert(t.settings.importError);
+        }
+      } catch {
+        alert(t.settings.importError);
+      }
+    };
+    reader.readAsText(file);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   return (
@@ -168,7 +200,13 @@ export const SettingsView: React.FC = () => {
         <p className="text-xs text-[#8f7d8a]">
           {t.settings.backupDesc}
         </p>
-        <div className="flex items-center gap-3">
+        {toastMessage && (
+          <div className="p-3.5 rounded-2xl bg-[#eaf7f1] border border-[#a2dfc8] text-[#2c7a5f] text-xs font-bold flex items-center gap-2 animate-fade-in shadow-xs">
+            <span>🌸</span>
+            <span>{toastMessage}</span>
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={handleExportJSON}
             className="px-4 py-2.5 rounded-xl bg-white border border-[#ead7e0] text-[#a65b78] text-xs font-bold hover:bg-[#fff4f8] transition-colors shadow-xs flex items-center gap-2"
@@ -178,10 +216,30 @@ export const SettingsView: React.FC = () => {
             </svg>
             <span>{t.settings.exportJson}</span>
           </button>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="px-4 py-2.5 rounded-xl bg-white border border-[#d2c2cc] text-[#715064] text-xs font-bold hover:bg-[#faf7f9] transition-colors shadow-xs flex items-center gap-2"
+          >
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+            </svg>
+            <span>{t.settings.importJson}</span>
+          </button>
+
           <button
             onClick={() => {
               if (confirm(t.settings.resetConfirm)) {
                 resetToDefault();
+                showToast(language === 'id' ? 'Data berhasil direset ke setelan awal.' : 'Data restored to defaults.');
               }
             }}
             className="px-4 py-2.5 rounded-xl border border-[#ffd2d9] text-[#c75f6a] bg-[#fff0f1] text-xs font-bold hover:bg-[#ffe6ea] transition-colors shadow-xs"

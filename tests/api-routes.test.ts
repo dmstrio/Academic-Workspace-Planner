@@ -55,4 +55,25 @@ describe("Aulia's academy — Backend Routes & Security Checks", () => {
     // In mock/test env without D1 binding, returns 503 database not bound or 200 if handled
     expect([200, 503]).toContain(res.status);
   });
+
+  it('verifies security headers are injected on all API endpoints', async () => {
+    const res = await app.request('/api/health');
+    expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(res.headers.get('x-frame-options')).toBe('DENY');
+    expect(res.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+  });
+
+  it('POST /api/files rejects non-HTTPS or unsafe URLs with HTTP 400', async () => {
+    const res = await app.request('/api/files', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Insecure Link',
+        driveUrl: 'http://insecure-site.com/file.pdf',
+      }),
+    });
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toBe('INVALID_URL');
+  });
 });
