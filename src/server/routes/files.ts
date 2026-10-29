@@ -56,3 +56,4 @@ filesRoute.delete('/files/:id', async (c) => {
   await db.delete(driveFiles).where(and(eq(driveFiles.id, id), eq(driveFiles.userId, user.id)));
   return c.json({ success: true });
 });
+

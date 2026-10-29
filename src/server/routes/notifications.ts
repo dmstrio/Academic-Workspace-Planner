@@ -44,3 +44,4 @@ notificationsRoute.delete('/notifications', async (c) => {
   await db.delete(notifications).where(eq(notifications.userId, user.id));
   return c.json({ success: true });
 });
+

@@ -16,3 +16,4 @@ export async function authMiddleware(c: Context, next: Next) {
   c.set('user', user);
   await next();
 }
+

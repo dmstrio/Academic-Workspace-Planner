@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 export const TasksView: React.FC = () => {
-  const { state, toggleTask, addTask, deleteTask } = useApp();
+  const { state, toggleTask, addTask, deleteTask, t } = useApp();
   const [filter, setFilter] = useState<'All' | 'To Do' | 'Completed'>('All');
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
@@ -18,12 +18,12 @@ export const TasksView: React.FC = () => {
   const getCourse = (id?: string) => state.courses.find((c) => c.id === id);
 
   const filteredTasks = state.tasks
-    .filter((t) => {
-      if (filter === 'To Do') return t.status !== 'Completed';
-      if (filter === 'Completed') return t.status === 'Completed';
+    .filter((tItem) => {
+      if (filter === 'To Do') return tItem.status !== 'Completed';
+      if (filter === 'Completed') return tItem.status === 'Completed';
       return true;
     })
-    .filter((t) => t.title.toLowerCase().includes(search.toLowerCase()));
+    .filter((tItem) => tItem.title.toLowerCase().includes(search.toLowerCase()));
 
   const handleCreateTask = (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,6 +45,18 @@ export const TasksView: React.FC = () => {
     setModalOpen(false);
   };
 
+  const filterLabels: Record<'All' | 'To Do' | 'Completed', string> = {
+    All: t.tasks.filterAll,
+    'To Do': t.tasks.filterTodo,
+    Completed: t.tasks.filterCompleted,
+  };
+
+  const priorityLabels: Record<'High' | 'Medium' | 'Low', string> = {
+    High: t.tasks.priorityHigh,
+    Medium: t.tasks.priorityMed,
+    Low: t.tasks.priorityLow,
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -54,10 +66,10 @@ export const TasksView: React.FC = () => {
             ACADEMIC ASSIGNMENTS
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight text-[#433343] mt-1">
-            Assignments
+            {t.tasks.title}
           </h1>
           <p className="text-xs text-[#8f7d8a] mt-1">
-            Kelola tugas kuliah, checklist pengerjaan, dan pantau tenggat waktu.
+            {t.tasks.subtitle}
           </p>
         </div>
 
@@ -68,7 +80,7 @@ export const TasksView: React.FC = () => {
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
             <path d="M12 5v14M5 12h14" />
           </svg>
-          <span>Tambah Tugas Baru</span>
+          <span>{t.tasks.addBtn}</span>
         </button>
       </div>
 
@@ -86,7 +98,7 @@ export const TasksView: React.FC = () => {
                   : 'text-[#a28b98] hover:text-[#ab5176]'
               }`}
             >
-              {status}
+              {filterLabels[status]}
             </button>
           ))}
         </div>
@@ -97,7 +109,7 @@ export const TasksView: React.FC = () => {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari tugas..."
+            placeholder={t.tasks.searchPlaceholder}
             className="w-full pl-9 pr-3.5 py-1.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee]"
           />
           <svg
@@ -118,9 +130,9 @@ export const TasksView: React.FC = () => {
         {filteredTasks.length === 0 ? (
           <div className="p-10 text-center space-y-2">
             <div className="text-2xl">✨</div>
-            <div className="text-sm font-bold text-[#433343]">Tidak ada tugas ditemukan</div>
+            <div className="text-sm font-bold text-[#433343]">{t.tasks.noTasks}</div>
             <p className="text-xs text-[#8f7d8a]">
-              Semua tugas sesuai kriteria filter telah selesai atau belum dibuat.
+              {t.dashboard.noTasks}
             </p>
           </div>
         ) : (
@@ -158,7 +170,7 @@ export const TasksView: React.FC = () => {
                     <button
                       onClick={() => deleteTask(task.id)}
                       className="text-[#ca7595] hover:text-[#aa456d] p-1"
-                      title="Hapus tugas"
+                      title={t.common.delete}
                     >
                       <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
@@ -196,7 +208,7 @@ export const TasksView: React.FC = () => {
                     )}
 
                     <span className="text-[10px] font-bold text-[#8f7d8a] bg-[#f5edf2] px-2 py-0.5 rounded-md">
-                      📅 Due: {task.due.replace('T', ' ')}
+                      📅 {t.tasks.due}: {task.due.replace('T', ' ')}
                     </span>
 
                     <span
@@ -208,7 +220,7 @@ export const TasksView: React.FC = () => {
                             : 'bg-slate-100 text-slate-700'
                       }`}
                     >
-                      {task.priority}
+                      {priorityLabels[task.priority]}
                     </span>
                   </div>
                 </div>
@@ -226,7 +238,7 @@ export const TasksView: React.FC = () => {
             className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#433343]">Tambah Tugas Baru</h3>
+              <h3 className="text-base font-extrabold text-[#433343]">{t.tasks.modalTitle}</h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
@@ -239,7 +251,7 @@ export const TasksView: React.FC = () => {
             <div className="space-y-3">
               <div>
                 <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                  Judul Tugas *
+                  {t.tasks.taskTitle} *
                 </label>
                 <input
                   type="text"
@@ -253,14 +265,14 @@ export const TasksView: React.FC = () => {
 
               <div>
                 <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                  Mata Kuliah Terkait
+                  {t.tasks.courseSelect}
                 </label>
                 <select
                   value={courseId}
                   onChange={(e) => setCourseId(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee] bg-white"
                 >
-                  <option value="">Tanpa Mata Kuliah</option>
+                  <option value="">-</option>
                   {state.courses.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name} ({c.code})
@@ -272,7 +284,7 @@ export const TasksView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                    Tanggal Tenggat *
+                    {t.tasks.dueDateLabel} *
                   </label>
                   <input
                     type="date"
@@ -284,7 +296,7 @@ export const TasksView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                    Jam (WIB)
+                    Time (24h)
                   </label>
                   <input
                     type="time"
@@ -297,7 +309,7 @@ export const TasksView: React.FC = () => {
 
               <div>
                 <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                  Prioritas
+                  {t.tasks.priorityLabel}
                 </label>
                 <div className="flex gap-2">
                   {(['High', 'Medium', 'Low'] as const).map((p) => (
@@ -311,7 +323,7 @@ export const TasksView: React.FC = () => {
                           : 'border-[#e9dfe5] text-[#8f7d8a] hover:bg-[#fff9fc]'
                       }`}
                     >
-                      {p}
+                      {priorityLabels[p]}
                     </button>
                   ))}
                 </div>
@@ -319,12 +331,12 @@ export const TasksView: React.FC = () => {
 
               <div>
                 <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                  Deskripsi / Catatan Tambahan
+                  Notes
                 </label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Instruksi tugas atau catatan referensi..."
+                  placeholder="Notes or instructions..."
                   rows={3}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee] resize-none"
                 />
@@ -337,13 +349,13 @@ export const TasksView: React.FC = () => {
                 onClick={() => setModalOpen(false)}
                 className="px-4 py-2 rounded-xl border border-[#ead7e0] text-[#a65b78] text-xs font-bold hover:bg-[#fff4f8]"
               >
-                Batal
+                {t.common.cancel}
               </button>
               <button
                 type="submit"
                 className="px-5 py-2 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d]"
               >
-                Simpan Tugas
+                {t.common.save}
               </button>
             </div>
           </form>

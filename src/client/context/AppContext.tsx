@@ -8,6 +8,7 @@ import type {
   FocusSessionLog,
   ChatMessage,
 } from '../types/academic';
+import { translations, type Language, type TranslationKeys } from '../i18n/translations';
 
 const STORAGE_KEY = 'aulias_academy_state_v1';
 
@@ -34,6 +35,7 @@ const getInitialSeed = (): AcademicState => {
       presReminder: 1440,
       weekStartsMonday: true,
       notifEnabled: false,
+      language: 'id',
     },
     courses: [
       {
@@ -224,6 +226,9 @@ const getInitialSeed = (): AcademicState => {
 
 interface AppContextType {
   state: AcademicState;
+  language: Language;
+  setLanguage: (lang: Language) => void;
+  t: TranslationKeys;
   // Tasks
   toggleTask: (taskId: string) => void;
   addTask: (task: Omit<TaskItem, 'id'>) => void;
@@ -441,22 +446,63 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     // Simulated rule-based AI answer referencing real state (transparently labeled)
     const lower = text.toLowerCase();
-    let reply = 'Aku mencatat pertanyaanmu! Coba tanyakan tugas terdekat, jadwal hari ini, atau tips belajar.';
+    const isEn = (state.settings.language || 'id') === 'en';
+    let reply = isEn
+      ? "I noted your question! Feel free to ask about upcoming tasks, today's schedule, or study focus tips."
+      : 'Aku mencatat pertanyaanmu! Coba tanyakan tugas terdekat, jadwal hari ini, atau tips belajar.';
 
-    if (lower.includes('tugas') || lower.includes('deadline') || lower.includes('prioritas')) {
+    if (
+      lower.includes('tugas') ||
+      lower.includes('deadline') ||
+      lower.includes('prioritas') ||
+      lower.includes('task') ||
+      lower.includes('assignment')
+    ) {
       const active = state.tasks.filter((t) => t.status !== 'Completed');
       if (active.length === 0) {
-        reply = 'Semua tugasmu sudah selesai! Hebat sekali, kamu bisa santai atau mempersiapkan presentasi. ♡';
+        reply = isEn
+          ? 'All your tasks are completed! Wonderful job, you can relax or prep for presentations. ♡'
+          : 'Semua tugasmu sudah selesai! Hebat sekali, kamu bisa santai atau mempersiapkan presentasi. ♡';
       } else {
-        const list = active.slice(0, 3).map((t, idx) => `${idx + 1}. **${t.title}** (Prioritas: ${t.priority}, Due: ${t.due.slice(0, 10)})`).join('\n');
-        reply = `Berikut daftar tugas aktif terdekat yang perlu kamu selesaikan:\n\n${list}\n\nSaran: Kerjakan yang berprioritas Tinggi lebih dahulu! ✨`;
+        const list = active
+          .slice(0, 3)
+          .map(
+            (t, idx) =>
+              `${idx + 1}. **${t.title}** (${isEn ? 'Priority' : 'Prioritas'}: ${t.priority}, Due: ${t.due.slice(0, 10)})`
+          )
+          .join('\n');
+        reply = isEn
+          ? `Here are your most pressing active tasks:\n\n${list}\n\nTip: Work through High Priority items first! ✨`
+          : `Berikut daftar tugas aktif terdekat yang perlu kamu selesaikan:\n\n${list}\n\nSaran: Kerjakan yang berprioritas Tinggi lebih dahulu! ✨`;
       }
-    } else if (lower.includes('jadwal') || lower.includes('kuliah') || lower.includes('hari ini')) {
-      reply = `Untuk semester ${state.settings.semester}, kamu memiliki ${state.courses.length} mata kuliah aktif:\n\n` +
-        state.courses.map((c) => `• **${c.name}** (${c.code || '-'}) — ${c.lecturer || 'Dosen'} @ ${c.room || '-'}`).join('\n');
-    } else if (lower.includes('fokus') || lower.includes('belajar')) {
+    } else if (
+      lower.includes('jadwal') ||
+      lower.includes('kuliah') ||
+      lower.includes('hari ini') ||
+      lower.includes('schedule') ||
+      lower.includes('course') ||
+      lower.includes('class')
+    ) {
+      reply = isEn
+        ? `For semester ${state.settings.semester}, you have ${state.courses.length} active courses:\n\n` +
+          state.courses
+            .map((c) => `• **${c.name}** (${c.code || '-'}) — ${c.lecturer || 'Lecturer'} @ ${c.room || '-'}`)
+            .join('\n')
+        : `Untuk semester ${state.settings.semester}, kamu memiliki ${state.courses.length} mata kuliah aktif:\n\n` +
+          state.courses
+            .map((c) => `• **${c.name}** (${c.code || '-'}) — ${c.lecturer || 'Dosen'} @ ${c.room || '-'}`)
+            .join('\n');
+    } else if (
+      lower.includes('fokus') ||
+      lower.includes('belajar') ||
+      lower.includes('focus') ||
+      lower.includes('pomodoro') ||
+      lower.includes('study')
+    ) {
       const totalMinutes = state.focusLogs.reduce((acc, curr) => acc + curr.minutes, 0);
-      reply = `Total waktu fokus belajar yang tercatat adalah **${totalMinutes} menit**. Rekomendasi: Gunakan teknik Pomodoro 25 menit dengan istirahat 5 menit untuk menjaga konsentrasi. ♡`;
+      reply = isEn
+        ? `Total recorded focus study time is **${totalMinutes} minutes**. Recommended: Use a 25-minute Pomodoro session with 5-minute restorative breaks to keep your energy sharp. ♡`
+        : `Total waktu fokus belajar yang tercatat adalah **${totalMinutes} menit**. Rekomendasi: Gunakan teknik Pomodoro 25 menit dengan istirahat 5 menit untuk menjaga konsentrasi. ♡`;
     }
 
     const aiMsg: ChatMessage = {
@@ -479,6 +525,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }));
   };
 
+  const currentLanguage: Language = state.settings.language || 'id';
+  const t: TranslationKeys = translations[currentLanguage] || translations.id;
+  const setLanguage = (lang: Language) => {
+    updateSettings({ language: lang });
+  };
+
   const resetToDefault = () => {
     localStorage.removeItem(STORAGE_KEY);
     setState(getInitialSeed());
@@ -488,6 +540,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     <AppContext.Provider
       value={{
         state,
+        language: currentLanguage,
+        setLanguage,
+        t,
         toggleTask,
         addTask,
         deleteTask,

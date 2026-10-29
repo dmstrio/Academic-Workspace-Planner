@@ -2,7 +2,7 @@ import React from 'react';
 import { useApp } from '../context/AppContext';
 
 export const SettingsView: React.FC = () => {
-  const { state, updateSettings, resetToDefault } = useApp();
+  const { state, updateSettings, resetToDefault, language, setLanguage, t } = useApp();
 
   const handleExportJSON = () => {
     const dataStr = JSON.stringify(state, null, 2);
@@ -23,19 +23,72 @@ export const SettingsView: React.FC = () => {
           PREFERENCES & BACKUP
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight text-[#433343] mt-1">
-          Settings
+          {t.settings.title}
         </h1>
         <p className="text-xs text-[#8f7d8a] mt-1">
-          Pengaturan profil akademik, waktu pengingat, dan cadangan data.
+          {t.settings.subtitle}
         </p>
+      </div>
+
+      {/* Language Selection Card */}
+      <div className="bg-white rounded-3xl p-6 border border-[#f0e5eb] shadow-card space-y-4">
+        <div>
+          <h3 className="text-sm font-extrabold text-[#433343]">{t.settings.languageTitle}</h3>
+          <p className="text-xs text-[#8f7d8a] mt-0.5">{t.settings.languageDesc}</p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <button
+            onClick={() => setLanguage('id')}
+            className={`flex items-center justify-between p-4 rounded-2xl border text-left transition-all ${
+              language === 'id'
+                ? 'border-[#d46e97] bg-[#fff6fa] shadow-xs'
+                : 'border-[#ede4ea] hover:bg-[#faf7f9]'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">🇮🇩</span>
+              <div>
+                <div className="text-xs font-extrabold text-[#433343]">Bahasa Indonesia</div>
+                <div className="text-[11px] text-[#8f7d8a]">Tampilan dalam Bahasa Indonesia</div>
+              </div>
+            </div>
+            {language === 'id' && (
+              <span className="w-5 h-5 rounded-full bg-[#d46e97] text-white flex items-center justify-center text-xs">
+                ✓
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={() => setLanguage('en')}
+            className={`flex items-center justify-between p-4 rounded-2xl border text-left transition-all ${
+              language === 'en'
+                ? 'border-[#d46e97] bg-[#fff6fa] shadow-xs'
+                : 'border-[#ede4ea] hover:bg-[#faf7f9]'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">🇬🇧</span>
+              <div>
+                <div className="text-xs font-extrabold text-[#433343]">English (US/UK)</div>
+                <div className="text-[11px] text-[#8f7d8a]">Display in English language</div>
+              </div>
+            </div>
+            {language === 'en' && (
+              <span className="w-5 h-5 rounded-full bg-[#d46e97] text-white flex items-center justify-center text-xs">
+                ✓
+              </span>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Profile Section */}
       <div className="bg-white rounded-3xl p-6 border border-[#f0e5eb] shadow-card space-y-4">
-        <h3 className="text-sm font-extrabold text-[#433343]">Profil Pengguna</h3>
+        <h3 className="text-sm font-extrabold text-[#433343]">{t.settings.profileTitle}</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] font-bold text-[#433343] mb-1">Nama Tampilan</label>
+            <label className="block text-[11px] font-bold text-[#433343] mb-1">{t.settings.name}</label>
             <input
               type="text"
               value={state.settings.userName}
@@ -44,7 +97,7 @@ export const SettingsView: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-[#433343] mb-1">Email</label>
+            <label className="block text-[11px] font-bold text-[#433343] mb-1">{t.settings.email}</label>
             <input
               type="email"
               value={state.settings.userEmail}
@@ -53,7 +106,7 @@ export const SettingsView: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-[#433343] mb-1">Semester Aktif</label>
+            <label className="block text-[11px] font-bold text-[#433343] mb-1">{t.settings.semester}</label>
             <input
               type="text"
               value={state.settings.semester}
@@ -62,7 +115,7 @@ export const SettingsView: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-[#433343] mb-1">Zona Waktu</label>
+            <label className="block text-[11px] font-bold text-[#433343] mb-1">{t.settings.timezone}</label>
             <input
               type="text"
               disabled
@@ -75,22 +128,22 @@ export const SettingsView: React.FC = () => {
 
       {/* Integrations Status Card */}
       <div className="bg-white rounded-3xl p-6 border border-[#f0e5eb] shadow-card space-y-4">
-        <h3 className="text-sm font-extrabold text-[#433343]">Status Integrasi Layanan</h3>
+        <h3 className="text-sm font-extrabold text-[#433343]">{t.settings.integrationsTitle}</h3>
         <div className="divide-y divide-[#f6edf1] text-xs">
           <div className="py-3 flex items-center justify-between">
             <div>
-              <div className="font-bold text-[#433343]">Google Drive (Penyimpanan Berkas)</div>
-              <div className="text-[11px] text-[#8f7d8a]">Mode Tautan Langsung (Nol Biaya Server)</div>
+              <div className="font-bold text-[#433343]">{t.settings.driveStatus}</div>
+              <div className="text-[11px] text-[#8f7d8a]">{t.settings.driveStatusSub}</div>
             </div>
             <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#eaf7f1] text-[#348b6d]">
-              Aktif (Link Mode)
+              {t.common.activeBadge} (Link Mode)
             </span>
           </div>
 
           <div className="py-3 flex items-center justify-between">
             <div>
-              <div className="font-bold text-[#433343]">Google Calendar Sync</div>
-              <div className="text-[11px] text-[#8f7d8a]">Ekspor .ICS Manual Tersedia</div>
+              <div className="font-bold text-[#433343]">{t.settings.calStatus}</div>
+              <div className="text-[11px] text-[#8f7d8a]">{t.settings.calStatusSub}</div>
             </div>
             <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#fff2e1] text-[#b97a37]">
               Pending OAuth (M7)
@@ -99,8 +152,8 @@ export const SettingsView: React.FC = () => {
 
           <div className="py-3 flex items-center justify-between">
             <div>
-              <div className="font-bold text-[#433343]">Gemini AI Assistant</div>
-              <div className="text-[11px] text-[#8f7d8a]">Mode Simulasi Cerdas Terverifikasi</div>
+              <div className="font-bold text-[#433343]">{t.settings.aiStatus}</div>
+              <div className="text-[11px] text-[#8f7d8a]">{t.settings.aiStatusSub}</div>
             </div>
             <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#faedf3] text-[#ad5278]">
               Free Tier Ready
@@ -111,9 +164,9 @@ export const SettingsView: React.FC = () => {
 
       {/* Backup and Data Reset */}
       <div className="bg-white rounded-3xl p-6 border border-[#f0e5eb] shadow-card space-y-4">
-        <h3 className="text-sm font-extrabold text-[#433343]">Portabilitas & Manajemen Data</h3>
+        <h3 className="text-sm font-extrabold text-[#433343]">{t.settings.backupTitle}</h3>
         <p className="text-xs text-[#8f7d8a]">
-          Unduh seluruh data akademik dalam format JSON atau reset ke data awal.
+          {t.settings.backupDesc}
         </p>
         <div className="flex items-center gap-3">
           <button
@@ -123,17 +176,17 @@ export const SettingsView: React.FC = () => {
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
             </svg>
-            <span>Ekspor Cadangan JSON</span>
+            <span>{t.settings.exportJson}</span>
           </button>
           <button
             onClick={() => {
-              if (confirm('Apakah kamu yakin ingin mengembalikan semua data ke setelan awal?')) {
+              if (confirm(t.settings.resetConfirm)) {
                 resetToDefault();
               }
             }}
             className="px-4 py-2.5 rounded-xl border border-[#ffd2d9] text-[#c75f6a] bg-[#fff0f1] text-xs font-bold hover:bg-[#ffe6ea] transition-colors shadow-xs"
           >
-            Reset Data Demo
+            {t.settings.resetData}
           </button>
         </div>
       </div>

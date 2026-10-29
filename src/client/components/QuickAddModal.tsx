@@ -5,7 +5,7 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
   isOpen,
   onClose,
 }) => {
-  const { state, addTask, addCourse, addPresentation, addFileReference } = useApp();
+  const { state, addTask, addCourse, addPresentation, addFileReference, t } = useApp();
   const [activeTab, setActiveTab] = useState<'task' | 'course' | 'presentation' | 'file'>('task');
 
   // Task form
@@ -67,8 +67,8 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
       endsAt: `${presDate}T11:00`,
       status: 'Upcoming',
       checklist: [
-        { id: `c-${Date.now()}-1`, title: 'Persiapan Slide', done: false },
-        { id: `c-${Date.now()}-2`, title: 'Latihan Presentasi', done: false },
+        { id: `c-${Date.now()}-1`, title: 'Preparation Slides', done: false },
+        { id: `c-${Date.now()}-2`, title: 'Rehearsal', done: false },
       ],
     });
     setPresTitle('');
@@ -94,7 +94,7 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
       <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
         {/* Modal Header */}
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-extrabold text-[#433343]">Tambah Kegiatan Baru</h3>
+          <h3 className="text-base font-extrabold text-[#433343]">{t.quickAdd.modalTitle}</h3>
           <button
             onClick={onClose}
             className="w-8 h-8 rounded-xl border border-[#f0e5eb] flex items-center justify-center text-[#8f7d8a] hover:bg-[#fff4f8]"
@@ -112,7 +112,7 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
               activeTab === 'task' ? 'bg-white text-[#ab5176] shadow-xs' : 'text-[#a28b98]'
             }`}
           >
-            Tugas
+            {t.quickAdd.tabTask}
           </button>
           <button
             type="button"
@@ -121,7 +121,7 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
               activeTab === 'course' ? 'bg-white text-[#ab5176] shadow-xs' : 'text-[#a28b98]'
             }`}
           >
-            Kuliah
+            {t.quickAdd.tabCourse}
           </button>
           <button
             type="button"
@@ -130,7 +130,7 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
               activeTab === 'presentation' ? 'bg-white text-[#ab5176] shadow-xs' : 'text-[#a28b98]'
             }`}
           >
-            Presentasi
+            {t.quickAdd.tabPres}
           </button>
           <button
             type="button"
@@ -139,7 +139,7 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
               activeTab === 'file' ? 'bg-white text-[#ab5176] shadow-xs' : 'text-[#a28b98]'
             }`}
           >
-            Drive
+            {t.quickAdd.tabDrive}
           </button>
         </div>
 
@@ -147,24 +147,28 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
         {activeTab === 'task' && (
           <form onSubmit={handleTaskSubmit} className="space-y-3">
             <div>
-              <label className="block text-[11px] font-bold text-[#433343] mb-1">Judul Tugas *</label>
+              <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                {t.quickAdd.titleLabel} *
+              </label>
               <input
                 type="text"
                 required
                 value={taskTitle}
                 onChange={(e) => setTaskTitle(e.target.value)}
-                placeholder="Nama tugas..."
+                placeholder="Title..."
                 className="w-full px-3.5 py-2 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#433343] mb-1">Mata Kuliah</label>
+              <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                {t.quickAdd.courseLabel}
+              </label>
               <select
                 value={taskCourseId}
                 onChange={(e) => setTaskCourseId(e.target.value)}
                 className="w-full px-3.5 py-2 rounded-xl border border-[#e9dfe5] text-xs bg-white"
               >
-                <option value="">Tanpa Mata Kuliah</option>
+                <option value="">-</option>
                 {state.courses.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -174,7 +178,9 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-bold text-[#433343] mb-1">Deadline *</label>
+                <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                  {t.quickAdd.dueDateLabel} *
+                </label>
                 <input
                   type="date"
                   required
@@ -184,15 +190,17 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#433343] mb-1">Prioritas</label>
+                <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                  {t.quickAdd.priorityLabel}
+                </label>
                 <select
                   value={taskPriority}
                   onChange={(e) => setTaskPriority(e.target.value as 'High' | 'Medium' | 'Low')}
                   className="w-full px-3 py-2 rounded-xl border border-[#e9dfe5] text-xs bg-white"
                 >
-                  <option value="High">High</option>
-                  <option value="Medium">Medium</option>
-                  <option value="Low">Low</option>
+                  <option value="High">{t.tasks.priorityHigh}</option>
+                  <option value="Medium">{t.tasks.priorityMed}</option>
+                  <option value="Low">{t.tasks.priorityLow}</option>
                 </select>
               </div>
             </div>
@@ -202,13 +210,13 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl border border-[#ead7e0] text-[#a65b78] text-xs font-bold"
               >
-                Batal
+                {t.common.cancel}
               </button>
               <button
                 type="submit"
                 className="px-5 py-2 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d]"
               >
-                Tambah Tugas
+                {t.quickAdd.saveBtn}
               </button>
             </div>
           </form>
@@ -218,7 +226,7 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
           <form onSubmit={handleCourseSubmit} className="space-y-3">
             <div>
               <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                Nama Mata Kuliah *
+                {t.courses.courseName} *
               </label>
               <input
                 type="text"
@@ -230,7 +238,9 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#433343] mb-1">Kode Kuliah</label>
+              <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                {t.courses.courseCode}
+              </label>
               <input
                 type="text"
                 value={courseCode}
@@ -245,13 +255,13 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl border border-[#ead7e0] text-[#a65b78] text-xs font-bold"
               >
-                Batal
+                {t.common.cancel}
               </button>
               <button
                 type="submit"
                 className="px-5 py-2 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d]"
               >
-                Simpan Kuliah
+                {t.quickAdd.saveBtn}
               </button>
             </div>
           </form>
@@ -261,7 +271,7 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
           <form onSubmit={handlePresSubmit} className="space-y-3">
             <div>
               <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                Judul Presentasi *
+                {t.presentations.topicLabel} *
               </label>
               <input
                 type="text"
@@ -273,7 +283,9 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#433343] mb-1">Tanggal *</label>
+              <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                {t.presentations.dateLabel} *
+              </label>
               <input
                 type="date"
                 required
@@ -288,13 +300,13 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl border border-[#ead7e0] text-[#a65b78] text-xs font-bold"
               >
-                Batal
+                {t.common.cancel}
               </button>
               <button
                 type="submit"
                 className="px-5 py-2 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d]"
               >
-                Jadwalkan
+                {t.quickAdd.saveBtn}
               </button>
             </div>
           </form>
@@ -304,7 +316,7 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
           <form onSubmit={handleFileSubmit} className="space-y-3">
             <div>
               <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                Nama Dokumen *
+                {t.files.fileTitle} *
               </label>
               <input
                 type="text"
@@ -317,7 +329,7 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
             </div>
             <div>
               <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                URL Google Drive *
+                {t.files.urlLabel} *
               </label>
               <input
                 type="url"
@@ -334,13 +346,13 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl border border-[#ead7e0] text-[#a65b78] text-xs font-bold"
               >
-                Batal
+                {t.common.cancel}
               </button>
               <button
                 type="submit"
                 className="px-5 py-2 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d]"
               >
-                Tautkan Drive
+                {t.quickAdd.saveBtn}
               </button>
             </div>
           </form>

@@ -53,3 +53,4 @@ coursesRoute.delete('/courses/:id', async (c) => {
   await db.delete(courses).where(and(eq(courses.id, id), eq(courses.userId, user.id)));
   return c.json({ success: true });
 });
+

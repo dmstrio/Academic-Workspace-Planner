@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 
 export const FocusTimerView: React.FC = () => {
-  const { state, logFocusSession } = useApp();
+  const { state, logFocusSession, t } = useApp();
   const [mode, setMode] = useState<'focus' | 'short' | 'long'>('focus');
   const [timeLeft, setTimeLeft] = useState(25 * 60);
   const [isRunning, setIsRunning] = useState(false);
@@ -70,10 +70,10 @@ export const FocusTimerView: React.FC = () => {
           DEEP WORK & PRODUCTIVITY
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight text-[#433343] mt-1">
-          Focus Timer
+          {t.focus.title}
         </h1>
         <p className="text-xs text-[#8f7d8a] mt-1">
-          Tingkatkan konsentrasi belajar dengan metode Pomodoro terstruktur.
+          {t.focus.subtitle}
         </p>
       </div>
 
@@ -88,7 +88,7 @@ export const FocusTimerView: React.FC = () => {
                 mode === 'focus' ? 'bg-white text-[#ab5176] shadow-xs' : 'text-[#a28b98]'
               }`}
             >
-              Focus (25m)
+              {t.focus.modeFocus} (25m)
             </button>
             <button
               onClick={() => handleSelectMode('short')}
@@ -96,7 +96,7 @@ export const FocusTimerView: React.FC = () => {
                 mode === 'short' ? 'bg-white text-[#ab5176] shadow-xs' : 'text-[#a28b98]'
               }`}
             >
-              Short Break (5m)
+              {t.focus.modeShortBreak} (5m)
             </button>
             <button
               onClick={() => handleSelectMode('long')}
@@ -104,7 +104,7 @@ export const FocusTimerView: React.FC = () => {
                 mode === 'long' ? 'bg-white text-[#ab5176] shadow-xs' : 'text-[#a28b98]'
               }`}
             >
-              Long Break (15m)
+              {t.focus.modeLongBreak} (15m)
             </button>
           </div>
 
@@ -126,12 +126,12 @@ export const FocusTimerView: React.FC = () => {
                 isRunning ? 'bg-[#974a6b]' : 'bg-[#d46e97] hover:bg-[#aa456d]'
               }`}
             >
-              {isRunning ? 'Pause' : 'Start Focus'}
+              {isRunning ? t.focus.pause : t.focus.start}
             </button>
             <button
               onClick={resetTimer}
               className="p-3 rounded-2xl border border-[#ead7e0] text-[#a65b78] hover:bg-[#fff4f8] transition-colors"
-              title="Reset Timer"
+              title={t.focus.reset}
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
@@ -144,21 +144,25 @@ export const FocusTimerView: React.FC = () => {
         {/* Stats & Session History */}
         <div className="space-y-6">
           <div className="bg-white rounded-3xl p-6 border border-[#f0e5eb] shadow-card space-y-4">
-            <h3 className="text-sm font-extrabold text-[#433343]">Total Waktu Fokus</h3>
-            <div className="text-3xl font-extrabold text-[#b34e77]">{totalMinutes} menit</div>
+            <h3 className="text-sm font-extrabold text-[#433343]">{t.insights.statFocusHours}</h3>
+            <div className="text-3xl font-extrabold text-[#b34e77]">
+              {t.focus.totalMinutes.replace('{min}', String(totalMinutes))}
+            </div>
             <p className="text-xs text-[#8f7d8a]">
-              Tercatat dari {state.focusLogs.length} sesi belajar yang diselesaikan.
+              {state.focusLogs.length} {t.focus.sessionsCompletedToday.toLowerCase()}
             </p>
           </div>
 
           <div className="bg-white rounded-3xl p-6 border border-[#f0e5eb] shadow-card space-y-3">
             <h4 className="text-xs font-extrabold uppercase tracking-widest text-[#bb7593]">
-              RIWAYAT SESI BELAJAR
+              {t.focus.sessionsCompletedToday}
             </h4>
             <div className="divide-y divide-[#f6edf1] max-h-60 overflow-y-auto pr-1">
               {state.focusLogs.map((log) => (
                 <div key={log.id} className="py-2.5 flex items-center justify-between text-xs">
-                  <div className="font-bold text-[#433343]">Sesi Belajar ({log.minutes}m)</div>
+                  <div className="font-bold text-[#433343]">
+                    {t.focus.modeFocus} ({log.minutes}m)
+                  </div>
                   <div className="text-[11px] text-[#8f7d8a]">{log.date}</div>
                 </div>
               ))}

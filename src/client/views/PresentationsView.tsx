@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 export const PresentationsView: React.FC = () => {
-  const { state, addPresentation, togglePresentationChecklist, deletePresentation } = useApp();
+  const { state, addPresentation, togglePresentationChecklist, deletePresentation, t } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
 
   // Form state
@@ -53,10 +53,10 @@ export const PresentationsView: React.FC = () => {
             SPEECH & GROUP WORK
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight text-[#433343] mt-1">
-            Presentations
+            {t.presentations.title}
           </h1>
           <p className="text-xs text-[#8f7d8a] mt-1">
-            Persiapan materi presentasi individu & kelompok, checklist slide, dan jadwal ruangan.
+            {t.presentations.subtitle}
           </p>
         </div>
 
@@ -67,7 +67,7 @@ export const PresentationsView: React.FC = () => {
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
             <path d="M12 5v14M5 12h14" />
           </svg>
-          <span>Jadwalkan Presentasi</span>
+          <span>{t.presentations.addBtn}</span>
         </button>
       </div>
 
@@ -106,7 +106,7 @@ export const PresentationsView: React.FC = () => {
                   <button
                     onClick={() => deletePresentation(pres.id)}
                     className="w-7 h-7 rounded-lg border border-[#f0e5eb] flex items-center justify-center text-[#ca7595] hover:bg-[#fff0f1] transition-colors flex-shrink-0"
-                    title="Hapus presentasi"
+                    title={t.common.delete}
                   >
                     <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
@@ -115,49 +115,41 @@ export const PresentationsView: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs text-[#713f55] bg-[#fffafc] p-3 rounded-2xl border border-[#f5edf1]">
-                  <div>📅 {pres.startsAt.slice(0, 10)} ({pres.startsAt.slice(11, 16)} WIB)</div>
-                  <div>📍 {pres.location || 'Ruang Kelas'}</div>
-                  <div className="col-span-2">👥 {pres.members || 'Anggota Mandiri'}</div>
+                  <div>📅 {pres.startsAt.slice(0, 10)} ({pres.startsAt.slice(11, 16)})</div>
+                  <div>📍 {pres.location || t.presentations.location}</div>
+                  <div className="col-span-2">👥 {pres.members || t.presentations.members}</div>
                 </div>
 
-                {/* Checklist Section */}
+                {/* Preparation Checklist */}
                 <div className="space-y-2 pt-2">
-                  <div className="flex items-center justify-between text-xs font-extrabold text-[#433343]">
-                    <span>Persiapan Presentasi</span>
-                    <span className="text-[11px] text-[#b34e77] font-bold">
-                      {completedChecks} / {pres.checklist.length} ({progressPercent}%)
-                    </span>
+                  <div className="flex items-center justify-between text-xs font-bold text-[#433343]">
+                    <span>{t.presentations.checklistTitle}</span>
+                    <span className="text-[#b34e77]">{progressPercent}%</span>
                   </div>
 
-                  {/* Progress bar */}
-                  <div className="w-full h-2 rounded-full bg-[#faedf3] overflow-hidden">
+                  <div className="w-full bg-[#f6edf1] rounded-full h-1.5 overflow-hidden">
                     <div
-                      className="h-full bg-[#d46e97] rounded-full transition-all duration-300"
+                      className="bg-[#d46e97] h-full rounded-full transition-all"
                       style={{ width: `${progressPercent}%` }}
                     />
                   </div>
 
                   <div className="space-y-1.5 pt-1">
-                    {pres.checklist.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => togglePresentationChecklist(pres.id, item.id)}
-                        className="w-full flex items-center gap-2.5 p-2 rounded-xl text-left hover:bg-[#fff7fa] transition-colors text-xs text-[#433343]"
+                    {pres.checklist.map((chk) => (
+                      <label
+                        key={chk.id}
+                        className="flex items-center gap-2.5 text-xs text-[#433343] cursor-pointer hover:bg-[#fff7fa] p-1.5 rounded-xl transition-colors"
                       >
-                        <span
-                          className={`w-4 h-4 rounded-md border flex items-center justify-center text-[10px] ${
-                            item.done
-                              ? 'bg-[#d46e97] border-[#d46e97] text-white'
-                              : 'border-[#e0ccd6] bg-white'
-                          }`}
-                        >
-                          {item.done ? '✓' : ''}
+                        <input
+                          type="checkbox"
+                          checked={chk.done}
+                          onChange={() => togglePresentationChecklist(pres.id, chk.id)}
+                          className="rounded border-[#e9b3c8] text-[#d46e97] focus:ring-[#f6dce7]"
+                        />
+                        <span className={chk.done ? 'line-through text-gray-400' : ''}>
+                          {chk.title}
                         </span>
-                        <span className={item.done ? 'line-through text-gray-400' : 'font-medium'}>
-                          {item.title}
-                        </span>
-                      </button>
+                      </label>
                     ))}
                   </div>
                 </div>
@@ -175,7 +167,7 @@ export const PresentationsView: React.FC = () => {
             className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#433343]">Jadwalkan Presentasi</h3>
+              <h3 className="text-base font-extrabold text-[#433343]">{t.presentations.modalTitle}</h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
@@ -188,31 +180,44 @@ export const PresentationsView: React.FC = () => {
             <div className="space-y-3">
               <div>
                 <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                  Judul Presentasi *
+                  {t.presentations.topicLabel} *
                 </label>
                 <input
                   type="text"
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Contoh: Analisis Tren FinTech"
+                  placeholder="Contoh: Analisis Portofolio Saham"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee]"
                 />
               </div>
 
               <div>
                 <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                  Mata Kuliah Terkait
+                  Topik / Fokus Bahasan
+                </label>
+                <input
+                  type="text"
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  placeholder="Model CAPM dan Efisiensi Pasar"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                  {t.tasks.courseSelect}
                 </label>
                 <select
                   value={courseId}
                   onChange={(e) => setCourseId(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee] bg-white"
                 >
-                  <option value="">Pilih Mata Kuliah</option>
+                  <option value="">-</option>
                   {state.courses.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name}
+                      {c.name} ({c.code})
                     </option>
                   ))}
                 </select>
@@ -221,7 +226,7 @@ export const PresentationsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                    Tanggal *
+                    {t.presentations.dateLabel} *
                   </label>
                   <input
                     type="date"
@@ -233,7 +238,7 @@ export const PresentationsView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                    Jam Mulai
+                    Time (24h)
                   </label>
                   <input
                     type="time"
@@ -244,42 +249,42 @@ export const PresentationsView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                    Lokasi / Ruangan
-                  </label>
-                  <input
-                    type="text"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Ruang 302"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                    Anggota Kelompok
-                  </label>
-                  <input
-                    type="text"
-                    value={members}
-                    onChange={(e) => setMembers(e.target.value)}
-                    placeholder="Aulia, Budi, Siti"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee]"
-                  />
-                </div>
-              </div>
               <div>
                 <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                  Deskripsi / Catatan Materi
+                  {t.presentations.membersLabel}
+                </label>
+                <input
+                  type="text"
+                  value={members}
+                  onChange={(e) => setMembers(e.target.value)}
+                  placeholder="Aulia, Sarah, Rian"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                  {t.presentations.location}
+                </label>
+                <input
+                  type="text"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="Gedung A · R204"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                  Notes
                 </label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Catatan topik atau pembagian tugas kelompok..."
+                  placeholder="Notes..."
                   rows={2}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee] resize-none"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee] resize-none"
                 />
               </div>
             </div>
@@ -290,13 +295,13 @@ export const PresentationsView: React.FC = () => {
                 onClick={() => setModalOpen(false)}
                 className="px-4 py-2 rounded-xl border border-[#ead7e0] text-[#a65b78] text-xs font-bold hover:bg-[#fff4f8]"
               >
-                Batal
+                {t.common.cancel}
               </button>
               <button
                 type="submit"
                 className="px-5 py-2 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d]"
               >
-                Jadwalkan
+                {t.common.save}
               </button>
             </div>
           </form>

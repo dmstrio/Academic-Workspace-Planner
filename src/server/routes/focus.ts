@@ -46,3 +46,4 @@ focusRoute.post('/focus-sessions', async (c) => {
   await db.insert(focusSessions).values(newSession);
   return c.json(newSession, 201);
 });
+

@@ -2,21 +2,23 @@ import React from 'react';
 import { useApp } from '../context/AppContext';
 
 export const NotificationsView: React.FC = () => {
-  const { state, markAllNotificationsRead, clearNotifications } = useApp();
+  const { state, markAllNotificationsRead, clearNotifications, language, t } = useApp();
 
   const handleRequestPush = async () => {
     if ('Notification' in window) {
       const perm = await Notification.requestPermission();
       if (perm === 'granted') {
         new Notification("Aulia's academy ♡", {
-          body: 'Notifikasi browser diaktifkan! Pengingat jadwal kuliah akan muncul di sini.',
+          body: language === 'id'
+            ? 'Notifikasi browser diaktifkan! Pengingat jadwal kuliah akan muncul di sini.'
+            : 'Browser notifications enabled! Academic reminders will appear here.',
           icon: '/icon-192.png',
         });
       } else {
-        alert('Izin notifikasi tidak diberikan oleh browser.');
+        alert(language === 'id' ? 'Izin notifikasi tidak diberikan oleh browser.' : 'Notification permission was not granted.');
       }
     } else {
-      alert('Browser ini belum mendukung Notification API.');
+      alert(language === 'id' ? 'Browser ini belum mendukung Notification API.' : 'This browser does not support the Notification API.');
     }
   };
 
@@ -29,10 +31,10 @@ export const NotificationsView: React.FC = () => {
             REMINDERS & UPDATES
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight text-[#433343] mt-1">
-            Notifications
+            {t.notifications.title}
           </h1>
           <p className="text-xs text-[#8f7d8a] mt-1">
-            Riwayat pengingat kelas, deadline tugas, dan pesan sistem.
+            {t.notifications.subtitle}
           </p>
         </div>
 
@@ -41,13 +43,13 @@ export const NotificationsView: React.FC = () => {
             onClick={markAllNotificationsRead}
             className="px-3.5 py-2 rounded-xl bg-white border border-[#ead7e0] text-[#a65b78] text-xs font-bold hover:bg-[#fff4f8] transition-colors shadow-xs"
           >
-            Tandai Dibaca
+            {t.notifications.markAllRead}
           </button>
           <button
             onClick={clearNotifications}
             className="px-3.5 py-2 rounded-xl border border-[#ffd2d9] text-[#c75f6a] bg-[#fff0f1] text-xs font-bold hover:bg-[#ffe6ea] transition-colors shadow-xs"
           >
-            Bersihkan
+            {t.common.delete}
           </button>
         </div>
       </div>
@@ -57,14 +59,16 @@ export const NotificationsView: React.FC = () => {
         <div className="space-y-1">
           <h3 className="text-sm font-extrabold text-[#433343]">Web Push Notifications (iPhone & Desktop)</h3>
           <p className="text-xs text-[#9b7085] leading-relaxed">
-            Dapatkan pengingat otomatis saat aplikasi ditutup (memerlukan izin browser & penambahan ke Home Screen di iOS).
+            {language === 'id'
+              ? 'Dapatkan pengingat otomatis saat aplikasi ditutup (memerlukan izin browser & penambahan ke Home Screen di iOS).'
+              : 'Receive timely reminders even when the app is closed (requires browser permission & Add to Home Screen on iOS).'}
           </p>
         </div>
         <button
           onClick={handleRequestPush}
           className="px-4 py-2.5 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d] transition-transform active:scale-95 shadow-sm whitespace-nowrap self-start sm:self-auto"
         >
-          Tes Izin Push
+          {t.notifications.testPushBtn}
         </button>
       </div>
 
@@ -73,8 +77,10 @@ export const NotificationsView: React.FC = () => {
         {state.notifications.length === 0 ? (
           <div className="p-10 text-center space-y-2">
             <div className="text-2xl">🔔</div>
-            <div className="text-sm font-bold text-[#433343]">Tidak ada notifikasi</div>
-            <p className="text-xs text-[#8f7d8a]">Semua pengingat telah dibersihkan.</p>
+            <div className="text-sm font-bold text-[#433343]">{t.notifications.noNotifications}</div>
+            <p className="text-xs text-[#8f7d8a]">
+              {language === 'id' ? 'Semua pengingat telah dibersihkan.' : 'All reminders have been cleared.'}
+            </p>
           </div>
         ) : (
           state.notifications.map((n) => (
@@ -98,7 +104,7 @@ export const NotificationsView: React.FC = () => {
                 <div className="flex items-center justify-between gap-2">
                   <h4 className="text-xs font-extrabold text-[#433343]">{n.title}</h4>
                   <span className="text-[10px] text-[#8f7d8a]">
-                    {new Date(n.date).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+                    {new Date(n.date).toLocaleTimeString(language === 'id' ? 'id-ID' : 'en-US', { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
                 <p className="text-xs text-[#8f7d8a] mt-1 leading-relaxed">{n.message}</p>

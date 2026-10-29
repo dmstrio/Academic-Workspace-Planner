@@ -34,26 +34,26 @@ interface HealthData {
   };
 }
 
-const tabTitles: Record<string, string> = {
-  dashboard: 'Dashboard',
-  calendar: 'Academic Calendar',
-  courses: 'Mata Kuliah',
-  tasks: 'Assignments',
-  presentations: 'Presentations',
-  files: 'My Files',
-  focus: 'Focus Timer',
-  insights: 'Study Insights',
-  ai: 'Aulia AI',
-  notifications: 'Notifications',
-  settings: 'Settings',
-};
-
 const MainWorkspace: React.FC = () => {
-  const { state } = useApp();
+  const { state, language, setLanguage, t } = useApp();
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
   const [health, setHealth] = useState<HealthData | null>(null);
   const [healthLoading, setHealthLoading] = useState<boolean>(false);
   const [quickAddOpen, setQuickAddOpen] = useState<boolean>(false);
+
+  const tabTitles: Record<string, string> = {
+    dashboard: t.nav.dashboard,
+    calendar: t.nav.calendar,
+    courses: t.nav.courses,
+    tasks: t.nav.tasks,
+    presentations: t.nav.presentations,
+    files: t.nav.files,
+    focus: t.nav.focus,
+    insights: t.nav.insights,
+    ai: t.nav.ai,
+    notifications: t.nav.notifications,
+    settings: t.nav.settings,
+  };
 
   useEffect(() => {
     let ignore = false;
@@ -141,16 +141,42 @@ const MainWorkspace: React.FC = () => {
             </div>
             <div>
               <div className="text-lg font-extrabold tracking-tight text-[#433343] flex items-center gap-2">
-                <span>{tabTitles[currentTab] || 'Dashboard'}</span>
+                <span>{tabTitles[currentTab] || t.nav.dashboard}</span>
                 <span className="text-[#d8759b]">♡</span>
               </div>
               <div className="text-xs text-[#8f7d8a] hidden sm:block">
-                Jumat, 24 Oktober 2026 · {state.settings.semester}
+                {language === 'id' ? 'Jumat, 24 Oktober 2026' : 'Friday, October 24, 2026'} · {state.settings.semester}
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
+            {/* Language Toggle Pill */}
+            <div className="flex items-center bg-[#fdf2f7] border border-[#f0dce6] rounded-xl p-0.5 shadow-2xs">
+              <button
+                onClick={() => setLanguage('id')}
+                className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all ${
+                  language === 'id'
+                    ? 'bg-white text-[#b34e77] shadow-xs'
+                    : 'text-[#8f7d8a] hover:text-[#b34e77]'
+                }`}
+                title="Ganti ke Bahasa Indonesia"
+              >
+                ID
+              </button>
+              <button
+                onClick={() => setLanguage('en')}
+                className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all ${
+                  language === 'en'
+                    ? 'bg-white text-[#b34e77] shadow-xs'
+                    : 'text-[#8f7d8a] hover:text-[#b34e77]'
+                }`}
+                title="Switch to English"
+              >
+                EN
+              </button>
+            </div>
+
             <StatusBadge status="LOCAL" label="M2 · All Menus Interactive" />
             <button
               onClick={handleManualHealthPing}

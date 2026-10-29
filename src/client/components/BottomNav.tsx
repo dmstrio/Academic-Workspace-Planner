@@ -1,4 +1,5 @@
 import React from 'react';
+import { useApp } from '../context/AppContext';
 
 interface BottomNavProps {
   currentTab: string;
@@ -11,10 +12,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onSelectTab,
   onQuickAdd,
 }) => {
+  const { t } = useApp();
+
   const tabs = [
     {
       id: 'dashboard',
-      label: 'Home',
+      label: t.nav.dashboard,
       icon: (
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" />
@@ -23,7 +26,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     },
     {
       id: 'calendar',
-      label: 'Calendar',
+      label: t.nav.calendar,
       icon: (
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <rect x="3" y="5" width="18" height="16" rx="2" />
@@ -33,7 +36,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     },
     {
       id: 'tasks',
-      label: 'Tasks',
+      label: t.nav.tasks,
       icon: (
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M9 6h12M9 12h12M9 18h12M3.5 6l1.5 1.5L7 5M3.5 12l1.5 1.5L7 11M3.5 18l1.5 1.5L7 17" />
@@ -42,7 +45,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     },
     {
       id: 'presentations',
-      label: 'Present',
+      label: t.nav.presentations,
       icon: (
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <rect x="3" y="3" width="18" height="13" rx="2" />
@@ -52,7 +55,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     },
     {
       id: 'settings',
-      label: 'More',
+      label: t.nav.settings,
       icon: (
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <rect x="3" y="3" width="7" height="7" rx="1" />

@@ -2,14 +2,13 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 export const AuliaAiView: React.FC = () => {
-  const { state, sendChatMessage } = useApp();
+  const { state, sendChatMessage, t } = useApp();
   const [input, setInput] = useState('');
 
   const quickPrompts = [
-    'Rekomendasi prioritas tugas terdekat',
-    'Jadwal kuliah aktif minggu ini',
-    'Berapa total waktu fokus belajarku?',
-    'Tips manajemen waktu kuliah dan presentasi',
+    t.ai.prompt1,
+    t.ai.prompt2,
+    t.ai.prompt3,
   ];
 
   const handleSend = (e: React.FormEvent) => {
@@ -27,10 +26,10 @@ export const AuliaAiView: React.FC = () => {
           ACADEMIC ASSISTANT
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight text-[#433343] mt-1 flex items-center gap-2">
-          <span>Aulia AI</span> <span className="text-[#d46e97]">✨</span>
+          <span>{t.ai.title}</span> <span className="text-[#d46e97]">✨</span>
         </h1>
         <p className="text-xs text-[#8f7d8a] mt-1">
-          Asisten pintar untuk perencanaan akademik, prioritas tugas, dan tips belajar.
+          {t.ai.subtitle}
         </p>
       </div>
 
@@ -38,8 +37,7 @@ export const AuliaAiView: React.FC = () => {
       <div className="p-4 rounded-2xl bg-[#fff6fa] border border-[#f0dbe5] text-xs text-[#946f81] flex items-start gap-3">
         <span className="text-base">🌸</span>
         <div className="leading-relaxed">
-          <b>Transparansi Integrasi:</b> Saat ini Aulia AI berjalan dalam <b>Mode Simulasi Cerdas Lokal</b> yang membaca data aktif tugas dan jadwalmu.
-          Integrasi model langsung ke <b>Gemini Free Tier API</b> dijadwalkan pada Milestone M7 dengan persetujuan privasi penuh.
+          <b>{t.ai.freeBadge}:</b> {t.ai.zeroCostNotice} {t.ai.privacyConsentRequired}
         </div>
       </div>
 
@@ -91,14 +89,14 @@ export const AuliaAiView: React.FC = () => {
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Tanyakan jadwal, tugas, atau saran belajar..."
+            placeholder={t.ai.inputPlaceholder}
             className="flex-1 px-4 py-2.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee]"
           />
           <button
             type="submit"
             className="px-5 py-2.5 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d] transition-transform active:scale-95 shadow-sm"
           >
-            Kirim
+            {t.ai.send}
           </button>
         </form>
       </div>

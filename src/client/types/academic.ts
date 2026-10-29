@@ -108,6 +108,7 @@ export interface UserSettings {
   presReminder: number;
   weekStartsMonday: boolean;
   notifEnabled: boolean;
+  language: 'id' | 'en';
 }
 
 export interface AcademicState {

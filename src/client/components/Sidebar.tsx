@@ -16,13 +16,13 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => {
-  const { state } = useApp();
+  const { state, t } = useApp();
   const unreadCount = state.notifications.filter((n) => !n.read).length;
 
   const navItems: NavItem[] = [
     {
       id: 'dashboard',
-      label: 'Dashboard',
+      label: t.nav.dashboard,
       category: 'Workspace',
       icon: (
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -32,7 +32,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
     },
     {
       id: 'calendar',
-      label: 'Calendar',
+      label: t.nav.calendar,
       category: 'Workspace',
       icon: (
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -43,7 +43,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
     },
     {
       id: 'courses',
-      label: 'Mata Kuliah',
+      label: t.nav.courses,
       category: 'Workspace',
       icon: (
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -53,7 +53,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
     },
     {
       id: 'tasks',
-      label: 'Assignments',
+      label: t.nav.tasks,
       category: 'Workspace',
       icon: (
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -63,7 +63,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
     },
     {
       id: 'presentations',
-      label: 'Presentations',
+      label: t.nav.presentations,
       category: 'Workspace',
       icon: (
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -74,7 +74,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
     },
     {
       id: 'files',
-      label: 'My Files',
+      label: t.nav.files,
       category: 'Productivity',
       icon: (
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -84,7 +84,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
     },
     {
       id: 'focus',
-      label: 'Focus Timer',
+      label: t.nav.focus,
       category: 'Productivity',
       icon: (
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -95,7 +95,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
     },
     {
       id: 'insights',
-      label: 'Study Insights',
+      label: t.nav.insights,
       category: 'Productivity',
       icon: (
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -105,7 +105,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
     },
     {
       id: 'ai',
-      label: 'Aulia AI',
+      label: t.nav.ai,
       category: 'Productivity',
       icon: (
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -115,7 +115,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
     },
     {
       id: 'notifications',
-      label: 'Notifications',
+      label: t.nav.notifications,
       category: 'Preferences',
       badge: unreadCount,
       icon: (
@@ -126,7 +126,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
     },
     {
       id: 'settings',
-      label: 'Settings',
+      label: t.nav.settings,
       category: 'Preferences',
       icon: (
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -136,6 +136,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
       ),
     },
   ];
+
+  const categoryLabels: Record<'Workspace' | 'Productivity' | 'Preferences', string> = {
+    Workspace: t.nav.categories.academic,
+    Productivity: t.nav.categories.productivity,
+    Preferences: t.nav.categories.preferences,
+  };
 
   const categories: Array<'Workspace' | 'Productivity' | 'Preferences'> = [
     'Workspace',
@@ -153,7 +159,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
         {categories.map((cat) => (
           <div key={cat}>
             <div className="text-[10px] font-extrabold uppercase tracking-widest text-[#b5a7b0] px-3 mb-1.5">
-              {cat}
+              {categoryLabels[cat]}
             </div>
             <div className="space-y-1">
               {navItems
@@ -193,11 +199,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
       <div className="pt-4 border-t border-[#f0e5eb]">
         <div className="flex items-center gap-3 p-2.5 rounded-2xl border border-[#f0e5eb] bg-[#fdfbfd]">
           <div className="w-9 h-9 rounded-xl bg-[#f8dce8] text-[#ac4a73] font-extrabold flex items-center justify-center text-sm shadow-xs">
-            A
+            {state.settings.userName.charAt(0) || 'A'}
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-[12px] font-extrabold text-[#433343] truncate">Aulia</div>
-            <div className="text-[10px] text-[#8f7d8a] truncate">Semester Ganjil 2026/2027</div>
+            <div className="text-[12px] font-extrabold text-[#433343] truncate">{state.settings.userName}</div>
+            <div className="text-[10px] text-[#8f7d8a] truncate">{state.settings.semester}</div>
           </div>
         </div>
         <div className="text-[10px] text-[#a4919d] text-center pt-2">

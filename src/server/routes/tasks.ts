@@ -89,3 +89,4 @@ tasksRoute.delete('/tasks/:id', async (c) => {
   await db.delete(tasks).where(and(eq(tasks.id, id), eq(tasks.userId, user.id)));
   return c.json({ success: true });
 });
+

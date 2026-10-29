@@ -58,3 +58,4 @@ presentationsRoute.delete('/presentations/:id', async (c) => {
   await db.delete(presentations).where(and(eq(presentations.id, id), eq(presentations.userId, user.id)));
   return c.json({ success: true });
 });
+

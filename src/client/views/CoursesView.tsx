@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 export const CoursesView: React.FC = () => {
-  const { state, addCourse, deleteCourse } = useApp();
+  const { state, addCourse, deleteCourse, t } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
@@ -35,13 +35,13 @@ export const CoursesView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="text-[11px] font-extrabold uppercase tracking-widest text-[#bb7593]">
-            SEMESTER GANJIL 2026/2027
+            {state.settings.semester.toUpperCase()}
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight text-[#433343] mt-1">
-            Mata Kuliah
+            {t.courses.title}
           </h1>
           <p className="text-xs text-[#8f7d8a] mt-1">
-            Daftar perkuliahan aktif, dosen pengampu, dan ruangan kelas.
+            {t.courses.subtitle}
           </p>
         </div>
 
@@ -52,7 +52,7 @@ export const CoursesView: React.FC = () => {
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
             <path d="M12 5v14M5 12h14" />
           </svg>
-          <span>Tambah Mata Kuliah</span>
+          <span>{t.courses.addBtn}</span>
         </button>
       </div>
 
@@ -85,9 +85,13 @@ export const CoursesView: React.FC = () => {
                   </div>
 
                   <button
-                    onClick={() => deleteCourse(course.id)}
+                    onClick={() => {
+                      if (confirm(t.courses.deleteConfirm)) {
+                        deleteCourse(course.id);
+                      }
+                    }}
                     className="w-7 h-7 rounded-lg border border-[#f0e5eb] flex items-center justify-center text-[#ca7595] hover:bg-[#fff0f1] transition-colors"
-                    title="Hapus mata kuliah"
+                    title={t.common.delete}
                   >
                     <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
@@ -98,24 +102,24 @@ export const CoursesView: React.FC = () => {
                 <div className="space-y-1.5 text-xs text-[#8f7d8a] pt-1">
                   <div className="flex items-center gap-2">
                     <span>👩‍🏫</span>
-                    <span className="truncate">{course.lecturer || 'Dosen Pengampu'}</span>
+                    <span className="truncate">{course.lecturer || t.courses.lecturer}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>📍</span>
-                    <span className="truncate">{course.room || 'Ruangan belum diatur'}</span>
+                    <span className="truncate">{course.room || t.courses.room}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>🕒</span>
-                    <span>{courseSchedules.length} jadwal rutin per minggu</span>
+                    <span>{courseSchedules.length} {t.courses.schedule}</span>
                   </div>
                 </div>
               </div>
 
               <div className="pt-4 border-t border-[#f6edf1] mt-4 flex items-center justify-between text-[11px]">
                 <span className="font-bold text-[#b34e77]">
-                  {courseTasks.length} tugas terhubung
+                  {courseTasks.length} {t.nav.tasks}
                 </span>
-                <span className="text-[10px] text-[#8f7d8a]">Semester Aktif</span>
+                <span className="text-[10px] text-[#8f7d8a]">{state.settings.semester}</span>
               </div>
             </div>
           );
@@ -130,7 +134,7 @@ export const CoursesView: React.FC = () => {
             className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#433343]">Tambah Mata Kuliah</h3>
+              <h3 className="text-base font-extrabold text-[#433343]">{t.courses.modalTitle}</h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
@@ -143,7 +147,7 @@ export const CoursesView: React.FC = () => {
             <div className="space-y-3">
               <div>
                 <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                  Nama Mata Kuliah *
+                  {t.courses.courseName} *
                 </label>
                 <input
                   type="text"
@@ -158,7 +162,7 @@ export const CoursesView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                    Kode Kuliah
+                    {t.courses.courseCode}
                   </label>
                   <input
                     type="text"
@@ -170,7 +174,7 @@ export const CoursesView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                    Ruangan
+                    {t.courses.room}
                   </label>
                   <input
                     type="text"
@@ -184,7 +188,7 @@ export const CoursesView: React.FC = () => {
 
               <div>
                 <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                  Dosen Pengampu
+                  {t.courses.lecturer}
                 </label>
                 <input
                   type="text"
@@ -197,7 +201,7 @@ export const CoursesView: React.FC = () => {
 
               <div>
                 <label className="block text-[11px] font-bold text-[#433343] mb-1.5">
-                  Warna Label
+                  {t.courses.selectColor}
                 </label>
                 <div className="flex items-center gap-2">
                   {colorPalette.map((c) => (
@@ -221,13 +225,13 @@ export const CoursesView: React.FC = () => {
                 onClick={() => setModalOpen(false)}
                 className="px-4 py-2 rounded-xl border border-[#ead7e0] text-[#a65b78] text-xs font-bold hover:bg-[#fff4f8]"
               >
-                Batal
+                {t.common.cancel}
               </button>
               <button
                 type="submit"
                 className="px-5 py-2 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d]"
               >
-                Simpan
+                {t.common.save}
               </button>
             </div>
           </form>

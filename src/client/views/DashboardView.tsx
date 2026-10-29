@@ -5,7 +5,7 @@ export const DashboardView: React.FC<{
   onOpenQuickAdd: () => void;
   onNavigateTab: (tab: string) => void;
 }> = ({ onOpenQuickAdd, onNavigateTab }) => {
-  const { state, toggleTask } = useApp();
+  const { state, toggleTask, t } = useApp();
 
   const activeTasks = state.tasks.filter((t) => t.status !== 'Completed');
   const completedTasks = state.tasks.filter((t) => t.status === 'Completed');
@@ -21,13 +21,13 @@ export const DashboardView: React.FC<{
       {/* Header */}
       <div>
         <div className="text-[11px] font-extrabold uppercase tracking-widest text-[#bb7593]">
-          MY ACADEMIC SPACE
+          {t.dashboard.myAcademicSpace}
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight text-[#433343] mt-1 flex items-center gap-2">
-          Hello, {state.settings.userName}! <span className="text-[#d46e97]">♡</span>
+          {t.dashboard.hello.replace('{name}', state.settings.userName)} <span className="text-[#d46e97]">♡</span>
         </h1>
         <p className="text-sm text-[#8f7d8a] mt-1">
-          Here's everything you need to stay on track today.
+          {t.dashboard.helloSub}
         </p>
       </div>
 
@@ -35,13 +35,13 @@ export const DashboardView: React.FC<{
       <section className="relative overflow-hidden rounded-3xl p-8 bg-gradient-to-r from-[#fae5ee] via-[#fff3f7] to-[#fffafc] border border-[#f1dce7] shadow-soft flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div className="relative z-10 max-w-lg">
           <div className="text-[10px] font-extrabold uppercase tracking-widest text-[#bb7593]">
-            ONE LITTLE STEP AT A TIME
+            {t.dashboard.bannerTag}
           </div>
           <h2 className="text-2xl font-extrabold text-[#433343] mt-1">
-            Your goals look good on you ✨
+            {t.dashboard.bannerTitle}
           </h2>
           <p className="text-xs text-[#9b7085] mt-2 leading-relaxed">
-            Organize your classes, deadlines, presentations, and focus time in one beautiful, private sanctuary.
+            {t.dashboard.bannerDesc}
           </p>
           <button
             onClick={onOpenQuickAdd}
@@ -50,7 +50,7 @@ export const DashboardView: React.FC<{
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <path d="M12 5v14M5 12h14" />
             </svg>
-            <span>Add something new</span>
+            <span>{t.dashboard.addSomething}</span>
           </button>
         </div>
 
@@ -69,9 +69,9 @@ export const DashboardView: React.FC<{
           className="bg-white rounded-2xl p-5 border border-[#f0e5eb] shadow-card flex items-center justify-between cursor-pointer hover:border-[#e8bad0] transition-colors"
         >
           <div>
-            <div className="text-[11px] font-semibold text-[#8f7d8a]">Kelas hari ini</div>
+            <div className="text-[11px] font-semibold text-[#8f7d8a]">{t.dashboard.statClasses}</div>
             <div className="text-2xl font-extrabold text-[#433343] mt-1">2</div>
-            <div className="text-[10px] text-[#8f7d8a] mt-0.5">On your schedule</div>
+            <div className="text-[10px] text-[#8f7d8a] mt-0.5">{t.dashboard.statClassesSub}</div>
           </div>
           <div className="w-10 h-10 rounded-xl bg-[#fcecf3] text-[#d06e94] flex items-center justify-center">
             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -86,9 +86,9 @@ export const DashboardView: React.FC<{
           className="bg-white rounded-2xl p-5 border border-[#f0e5eb] shadow-card flex items-center justify-between cursor-pointer hover:border-[#e8bad0] transition-colors"
         >
           <div>
-            <div className="text-[11px] font-semibold text-[#8f7d8a]">Tugas aktif</div>
+            <div className="text-[11px] font-semibold text-[#8f7d8a]">{t.dashboard.statTasks}</div>
             <div className="text-2xl font-extrabold text-[#433343] mt-1">{activeTasks.length}</div>
-            <div className="text-[10px] text-[#8f7d8a] mt-0.5">Keep it moving</div>
+            <div className="text-[10px] text-[#8f7d8a] mt-0.5">{t.dashboard.statTasksSub}</div>
           </div>
           <div className="w-10 h-10 rounded-xl bg-[#fcecf3] text-[#d06e94] flex items-center justify-center">
             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -102,9 +102,9 @@ export const DashboardView: React.FC<{
           className="bg-white rounded-2xl p-5 border border-[#f0e5eb] shadow-card flex items-center justify-between cursor-pointer hover:border-[#e8bad0] transition-colors"
         >
           <div>
-            <div className="text-[11px] font-semibold text-[#8f7d8a]">Presentasi</div>
+            <div className="text-[11px] font-semibold text-[#8f7d8a]">{t.dashboard.statPres}</div>
             <div className="text-2xl font-extrabold text-[#433343] mt-1">{upcomingPresentations.length}</div>
-            <div className="text-[10px] text-[#8f7d8a] mt-0.5">Be prepared</div>
+            <div className="text-[10px] text-[#8f7d8a] mt-0.5">{t.dashboard.statPresSub}</div>
           </div>
           <div className="w-10 h-10 rounded-xl bg-[#fcecf3] text-[#d06e94] flex items-center justify-center">
             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -119,9 +119,9 @@ export const DashboardView: React.FC<{
           className="bg-white rounded-2xl p-5 border border-[#f0e5eb] shadow-card flex items-center justify-between cursor-pointer hover:border-[#e8bad0] transition-colors"
         >
           <div>
-            <div className="text-[11px] font-semibold text-[#8f7d8a]">Tugas selesai</div>
+            <div className="text-[11px] font-semibold text-[#8f7d8a]">{t.dashboard.statCompleted}</div>
             <div className="text-2xl font-extrabold text-[#433343] mt-1">{completionPercentage}%</div>
-            <div className="text-[10px] text-[#8f7d8a] mt-0.5">You got this!</div>
+            <div className="text-[10px] text-[#8f7d8a] mt-0.5">{t.dashboard.statCompletedSub}</div>
           </div>
           <div className="w-10 h-10 rounded-xl bg-[#fcecf3] text-[#d06e94] flex items-center justify-center">
             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -139,11 +139,11 @@ export const DashboardView: React.FC<{
           <div className="bg-white rounded-3xl p-6 border border-[#f0e5eb] shadow-card space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-extrabold text-[#433343]">Agenda Hari Ini</h3>
-                <p className="text-xs text-[#8f7d8a]">Jadwal perkuliahan terdekat</p>
+                <h3 className="text-base font-extrabold text-[#433343]">{t.dashboard.agendaTitle}</h3>
+                <p className="text-xs text-[#8f7d8a]">{t.dashboard.agendaSub}</p>
               </div>
               <span className="px-2.5 py-1 rounded-full bg-[#faedf3] text-[#ad5278] text-[10px] font-extrabold">
-                2 kegiatan
+                2 activities
               </span>
             </div>
 
@@ -184,72 +184,78 @@ export const DashboardView: React.FC<{
           <div className="bg-white rounded-3xl p-6 border border-[#f0e5eb] shadow-card space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-extrabold text-[#433343]">Tasks coming up</h3>
-                <p className="text-xs text-[#8f7d8a]">Prioritas pengerjaan tugas akademik</p>
+                <h3 className="text-base font-extrabold text-[#433343]">{t.dashboard.priorityTasksTitle}</h3>
+                <p className="text-xs text-[#8f7d8a]">{t.tasks.subtitle}</p>
               </div>
               <button
                 onClick={() => onNavigateTab('tasks')}
                 className="text-xs font-bold text-[#b34e77] hover:underline"
               >
-                View all →
+                {t.dashboard.viewAll} →
               </button>
             </div>
 
             <div className="divide-y divide-[#f6edf1]">
-              {activeTasks.slice(0, 4).map((task) => {
-                const course = getCourse(task.courseId);
-                return (
-                  <div key={task.id} className="py-3 flex items-start gap-3">
-                    <button
-                      onClick={() => toggleTask(task.id)}
-                      className={`w-5 h-5 rounded-lg border flex items-center justify-center mt-0.5 transition-colors ${
-                        task.status === 'Completed'
-                          ? 'bg-[#3c9d80] border-[#3c9d80] text-white'
-                          : 'border-[#e9b3c8] bg-white hover:border-[#d46e97]'
-                      }`}
-                    >
-                      {task.status === 'Completed' && (
-                        <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                          <path d="m5 12 5 5L20 7" />
-                        </svg>
-                      )}
-                    </button>
-                    <div className="flex-1 min-w-0">
-                      <div
-                        className={`text-xs font-bold truncate ${
-                          task.status === 'Completed' ? 'line-through text-gray-400' : 'text-[#433343]'
+              {activeTasks.length === 0 ? (
+                <div className="py-6 text-center text-xs text-[#8f7d8a]">
+                  {t.dashboard.noTasks}
+                </div>
+              ) : (
+                activeTasks.slice(0, 4).map((task) => {
+                  const course = getCourse(task.courseId);
+                  return (
+                    <div key={task.id} className="py-3 flex items-start gap-3">
+                      <button
+                        onClick={() => toggleTask(task.id)}
+                        className={`w-5 h-5 rounded-lg border flex items-center justify-center mt-0.5 transition-colors ${
+                          task.status === 'Completed'
+                            ? 'bg-[#3c9d80] border-[#3c9d80] text-white'
+                            : 'border-[#e9b3c8] bg-white hover:border-[#d46e97]'
                         }`}
                       >
-                        {task.title}
-                      </div>
-                      <div className="flex items-center gap-2 mt-1">
-                        {course && (
-                          <span
-                            className="text-[10px] font-bold px-2 py-0.5 rounded-full text-white"
-                            style={{ backgroundColor: course.color }}
-                          >
-                            {course.name}
-                          </span>
+                        {task.status === 'Completed' && (
+                          <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                            <path d="m5 12 5 5L20 7" />
+                          </svg>
                         )}
-                        <span className="text-[10px] font-bold text-[#8f7d8a]">
-                          Due: {task.due.slice(0, 10)}
-                        </span>
-                        <span
-                          className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
-                            task.priority === 'High'
-                              ? 'bg-rose-100 text-rose-700'
-                              : task.priority === 'Medium'
-                                ? 'bg-amber-100 text-amber-700'
-                                : 'bg-slate-100 text-slate-700'
+                      </button>
+                      <div className="flex-1 min-w-0">
+                        <div
+                          className={`text-xs font-bold truncate ${
+                            task.status === 'Completed' ? 'line-through text-gray-400' : 'text-[#433343]'
                           }`}
                         >
-                          {task.priority}
-                        </span>
+                          {task.title}
+                        </div>
+                        <div className="flex items-center gap-2 mt-1">
+                          {course && (
+                            <span
+                              className="text-[10px] font-bold px-2 py-0.5 rounded-full text-white"
+                              style={{ backgroundColor: course.color }}
+                            >
+                              {course.name}
+                            </span>
+                          )}
+                          <span className="text-[10px] font-bold text-[#8f7d8a]">
+                            Due: {task.due.slice(0, 10)}
+                          </span>
+                          <span
+                            className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                              task.priority === 'High'
+                                ? 'bg-rose-100 text-rose-700'
+                                : task.priority === 'Medium'
+                                  ? 'bg-amber-100 text-amber-700'
+                                  : 'bg-slate-100 text-slate-700'
+                            }`}
+                          >
+                            {task.priority}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           </div>
         </div>
@@ -260,7 +266,7 @@ export const DashboardView: React.FC<{
           {nextPresentation && (
             <div className="bg-white rounded-3xl p-6 border border-[#f0e5eb] shadow-card space-y-3">
               <div className="text-[10px] font-extrabold uppercase tracking-widest text-[#bb7593]">
-                NEXT PRESENTATION
+                {t.presentations.title}
               </div>
               <h4 className="text-sm font-extrabold text-[#433343]">{nextPresentation.title}</h4>
               <p className="text-xs text-[#8f7d8a]">{nextPresentation.topic}</p>
@@ -271,7 +277,7 @@ export const DashboardView: React.FC<{
                 onClick={() => onNavigateTab('presentations')}
                 className="w-full py-2 rounded-xl border border-[#ead7e0] text-[#a65b78] text-xs font-bold hover:bg-[#fff4f8] transition-colors"
               >
-                View details →
+                {t.dashboard.viewAll} →
               </button>
             </div>
           )}
@@ -283,14 +289,14 @@ export const DashboardView: React.FC<{
                 <svg className="w-4 h-4 text-[#d46e97]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" />
                 </svg>
-                <span>A little help from Aulia AI</span>
+                <span>{t.ai.title}</span>
               </div>
               <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-[#fcecf3] text-[#ca7595]">
                 Free Tier
               </span>
             </div>
             <p className="text-xs text-[#8f7d8a] leading-relaxed">
-              Need help planning your study week or structuring presentation slides?
+              {t.ai.subtitle}
             </p>
             <button
               onClick={() => onNavigateTab('ai')}
@@ -299,7 +305,7 @@ export const DashboardView: React.FC<{
               <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" />
               </svg>
-              <span>Ask Aulia AI</span>
+              <span>{t.ai.send} prompt →</span>
             </button>
           </div>
         </div>

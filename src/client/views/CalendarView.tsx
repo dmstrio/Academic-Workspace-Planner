@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 export const CalendarView: React.FC = () => {
-  const { state } = useApp();
+  const { state, language, t } = useApp();
   const [viewMode, setViewMode] = useState<'month' | 'week' | 'day'>('month');
   const [currentDate, setCurrentDate] = useState<Date>(new Date(2026, 9, 24)); // October 24, 2026
 
@@ -39,8 +39,11 @@ export const CalendarView: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
-  const daysOfWeek = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-  const monthName = currentDate.toLocaleString('id-ID', { month: 'long', year: 'numeric' });
+  const daysOfWeek = t.calendar.daysShort;
+  const monthName = currentDate.toLocaleString(language === 'id' ? 'id-ID' : 'en-US', {
+    month: 'long',
+    year: 'numeric',
+  });
 
   // Generate 35 cells for current month grid (Oct 2026)
   const monthDays = Array.from({ length: 35 }, (_, i) => {
@@ -57,10 +60,10 @@ export const CalendarView: React.FC = () => {
             TIMETABLE & DEADLINES
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight text-[#433343] mt-1">
-            Academic Calendar
+            {t.calendar.title}
           </h1>
           <p className="text-xs text-[#8f7d8a] mt-1">
-            Gabungan jadwal rutin mata kuliah, tenggat tugas, dan jadwal presentasi.
+            {t.calendar.subtitle}
           </p>
         </div>
 
@@ -77,7 +80,7 @@ export const CalendarView: React.FC = () => {
                     : 'text-[#a28b98] hover:text-[#ab5176]'
                 }`}
               >
-                {mode === 'month' ? 'Bulan' : mode === 'week' ? 'Minggu' : 'Hari'}
+                {mode === 'month' ? t.calendar.month : mode === 'week' ? t.calendar.week : t.calendar.day}
               </button>
             ))}
           </div>
@@ -89,7 +92,7 @@ export const CalendarView: React.FC = () => {
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
             </svg>
-            <span>Ekspor .ICS</span>
+            <span>{t.calendar.exportIcs}</span>
           </button>
         </div>
       </div>
@@ -114,13 +117,13 @@ export const CalendarView: React.FC = () => {
 
         <div className="flex items-center gap-4 text-[11px] text-[#8f7d8a]">
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#d46e97]" /> Kuliah
+            <span className="w-2.5 h-2.5 rounded-full bg-[#d46e97]" /> {t.nav.courses}
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#9773be]" /> Tugas
+            <span className="w-2.5 h-2.5 rounded-full bg-[#9773be]" /> {t.nav.tasks}
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#d4a16b]" /> Presentasi
+            <span className="w-2.5 h-2.5 rounded-full bg-[#629bca]" /> {t.nav.presentations}
           </span>
         </div>
       </div>
