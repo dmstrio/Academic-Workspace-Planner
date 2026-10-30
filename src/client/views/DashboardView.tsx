@@ -32,12 +32,12 @@ export const DashboardView: React.FC<{
       </div>
 
       {/* Hero Banner */}
-      <section className="relative overflow-hidden rounded-3xl p-8 bg-gradient-to-r from-[#fae5ee] via-[#fff3f7] to-[#fffafc] border border-[#f1dce7] shadow-soft flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <section className="relative overflow-hidden rounded-3xl p-5 sm:p-8 bg-gradient-to-r from-[#fae5ee] via-[#fff3f7] to-[#fffafc] border border-[#f1dce7] shadow-soft flex items-center justify-between gap-6">
         <div className="relative z-10 max-w-lg">
           <div className="text-[10px] font-extrabold uppercase tracking-widest text-[#bb7593]">
             {t.dashboard.bannerTag}
           </div>
-          <h2 className="text-2xl font-extrabold text-[#433343] mt-1">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#433343] mt-1">
             {t.dashboard.bannerTitle}
           </h2>
           <p className="text-xs text-[#9b7085] mt-2 leading-relaxed">
@@ -54,7 +54,7 @@ export const DashboardView: React.FC<{
           </button>
         </div>
 
-        <div className="w-24 h-24 rounded-full bg-white/60 text-[#c07897] flex items-center justify-center flex-shrink-0 shadow-xs">
+        <div className="hidden sm:flex w-24 h-24 rounded-full bg-white/60 text-[#c07897] items-center justify-center flex-shrink-0 shadow-xs">
           <svg className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M12 21a9 9 0 0 0 9-9 9 9 0 0 0-9-9 9 9 0 0 0-9 9 9 9 0 0 0 9 9Z" />
             <path d="M12 7v5l3 2" />
@@ -131,6 +131,49 @@ export const DashboardView: React.FC<{
         </div>
       </div>
 
+      {/* Mobile Quick Navigation Shortcuts */}
+      <div className="lg:hidden bg-white rounded-2xl p-4 border border-[#f0e5eb] shadow-card space-y-2.5">
+        <div className="text-[11px] font-extrabold text-[#755f6e] flex items-center justify-between">
+          <span>{t.common.all} Menu</span>
+          <span
+            className="text-[10px] text-[#b34e77] font-semibold cursor-pointer hover:underline"
+            onClick={() => onNavigateTab('settings')}
+          >
+            {t.nav.settings} →
+          </span>
+        </div>
+        <div className="grid grid-cols-4 gap-2 pt-1 text-center">
+          <button
+            onClick={() => onNavigateTab('courses')}
+            className="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-[#faf6f8] hover:bg-[#faeef4] border border-[#f5e4ec] transition-colors"
+          >
+            <span className="w-8 h-8 rounded-lg bg-[#fae5ef] text-[#bd5881] flex items-center justify-center text-sm shadow-2xs">📚</span>
+            <span className="text-[10px] font-bold text-[#433343] truncate w-full">{t.nav.courses}</span>
+          </button>
+          <button
+            onClick={() => onNavigateTab('focus')}
+            className="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-[#faf6f8] hover:bg-[#faeef4] border border-[#f5e4ec] transition-colors"
+          >
+            <span className="w-8 h-8 rounded-lg bg-[#fae5ef] text-[#bd5881] flex items-center justify-center text-sm shadow-2xs">⏱️</span>
+            <span className="text-[10px] font-bold text-[#433343] truncate w-full">{t.nav.focus}</span>
+          </button>
+          <button
+            onClick={() => onNavigateTab('files')}
+            className="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-[#faf6f8] hover:bg-[#faeef4] border border-[#f5e4ec] transition-colors"
+          >
+            <span className="w-8 h-8 rounded-lg bg-[#fae5ef] text-[#bd5881] flex items-center justify-center text-sm shadow-2xs">📁</span>
+            <span className="text-[10px] font-bold text-[#433343] truncate w-full">{t.nav.files}</span>
+          </button>
+          <button
+            onClick={() => onNavigateTab('ai')}
+            className="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-[#faf6f8] hover:bg-[#faeef4] border border-[#f5e4ec] transition-colors"
+          >
+            <span className="w-8 h-8 rounded-lg bg-[#fae5ef] text-[#bd5881] flex items-center justify-center text-sm shadow-2xs">✨</span>
+            <span className="text-[10px] font-bold text-[#433343] truncate w-full">{t.nav.ai}</span>
+          </button>
+        </div>
+      </div>
+
       {/* Main Grid: Agenda & Tasks / Insights */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Agenda & Tasks */}
@@ -152,8 +195,8 @@ export const DashboardView: React.FC<{
                 <div className="text-xs font-extrabold text-[#8f7d8a] pt-0.5 w-14">08:00</div>
                 <div className="w-1.5 h-10 rounded-full bg-[#d8759b]" />
                 <div className="flex-1">
-                  <div className="text-xs font-extrabold text-[#433343]">Riset Keuangan</div>
-                  <div className="text-[11px] text-[#8f7d8a]">Gedung A · R204 · Dr. Maya Putri</div>
+                  <div className="text-xs font-extrabold text-[#433343]">Komunikasi Massa</div>
+                  <div className="text-[11px] text-[#8f7d8a]">Gedung A · R204 · Dr. Maya Putri, M.I.Kom</div>
                 </div>
                 <button
                   onClick={() => onNavigateTab('calendar')}

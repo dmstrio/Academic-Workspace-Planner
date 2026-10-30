@@ -4,6 +4,7 @@ import { Sidebar } from './components/Sidebar';
 import { BottomNav } from './components/BottomNav';
 import { Brand } from './components/Brand';
 import { QuickAddModal } from './components/QuickAddModal';
+import { MobileDrawer } from './components/MobileDrawer';
 
 import { DashboardView } from './views/DashboardView';
 import { CalendarView } from './views/CalendarView';
@@ -21,6 +22,7 @@ const MainWorkspace: React.FC = () => {
   const { state, language, setLanguage, t } = useApp();
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
   const [quickAddOpen, setQuickAddOpen] = useState<boolean>(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   const tabTitles: Record<string, string> = {
     dashboard: t.nav.dashboard,
@@ -85,6 +87,17 @@ const MainWorkspace: React.FC = () => {
         {/* Topbar */}
         <header className="h-16 sm:h-20 bg-white/85 backdrop-blur-md border-b border-[#f0e5eb] px-4 sm:px-8 lg:px-10 flex items-center justify-between sticky top-0 z-20 w-full max-w-full">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            {/* Mobile Hamburger Menu Button */}
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              className="lg:hidden p-2 -ml-1 rounded-xl text-[#6a4f5f] hover:bg-[#faeff5] transition-colors flex items-center justify-center"
+              aria-label="Buka Menu"
+            >
+              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+
             <div className="lg:hidden flex-shrink-0">
               <Brand compact />
             </div>
@@ -145,6 +158,14 @@ const MainWorkspace: React.FC = () => {
 
       {/* Global Quick Add Modal */}
       <QuickAddModal isOpen={quickAddOpen} onClose={() => setQuickAddOpen(false)} />
+
+      {/* Mobile Drawer (All menus accessible on mobile) */}
+      <MobileDrawer
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        currentTab={currentTab}
+        onSelectTab={setCurrentTab}
+      />
     </div>
   );
 };
