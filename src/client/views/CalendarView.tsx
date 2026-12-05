@@ -2,9 +2,15 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 export const CalendarView: React.FC = () => {
-  const { state, language, t } = useApp();
+  const { state, addTask, addPresentation, language, t } = useApp();
   const [viewMode, setViewMode] = useState<'month' | 'week' | 'day'>('month');
   const [currentDate, setCurrentDate] = useState<Date>(() => new Date());
+  const [selectedDateStr, setSelectedDateStr] = useState<string | null>(null);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [activityType, setActivityType] = useState<'task' | 'presentation'>('task');
+  const [activityTitle, setActivityTitle] = useState('');
+  const [activityTime, setActivityTime] = useState('10:00');
+  const [activityCourseId, setActivityCourseId] = useState('');
 
   const getCourse = (courseId?: string) => state.courses.find((c) => c.id === courseId);
 
@@ -167,8 +173,14 @@ export const CalendarView: React.FC = () => {
               return (
                 <div
                   key={idx}
+                  onClick={() => {
+                    if (dateStr) {
+                      setSelectedDateStr(dateStr);
+                      setShowAddForm(false);
+                    }
+                  }}
                   className={`min-h-[75px] sm:min-h-[110px] p-1 sm:p-2 flex flex-col transition-colors ${
-                    !d ? 'bg-[#faf7f9]/50' : 'bg-white hover:bg-[#fffafc]'
+                    !d ? 'bg-[#faf7f9]/50' : 'bg-white hover:bg-[#fff5f9] cursor-pointer'
                   }`}
                 >
                   {d && (
@@ -255,6 +267,178 @@ export const CalendarView: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Day Detail & Quick Add Modal */}
+      {selectedDateStr && (() => {
+        const selTasks = state.tasks.filter((item) => item.due.startsWith(selectedDateStr));
+        const selPres = state.presentations.filter((item) => item.startsAt.startsWith(selectedDateStr));
+        const selWeekday = new Date(`${selectedDateStr}T00:00:00`).getDay();
+        const selSchedules = state.schedules.filter((s) => s.weekday === selWeekday);
+
+        const handleAddActivity = (e: React.FormEvent) => {
+          e.preventDefault();
+          if (!activityTitle.trim()) return;
+          if (activityType === 'task') {
+            addTask({
+              title: activityTitle.trim(),
+              courseId: activityCourseId || undefined,
+              due: `${selectedDateStr}T${activityTime || '23:59'}`,
+              priority: 'Medium',
+              status: 'To Do',
+              reminderOffsetMinutes: 1440,
+            });
+          } else {
+            addPresentation({
+              title: activityTitle.trim(),
+              courseId: activityCourseId || undefined,
+              startsAt: `${selectedDateStr}T${activityTime || '10:00'}`,
+              endsAt: `${selectedDateStr}T11:00`,
+              location: 'Ruang Kelas',
+              members: state.settings.userName,
+              status: 'Upcoming',
+              checklist: [
+                { id: `chk-${Date.now()}-1`, title: 'Siapkan materi', done: false },
+                { id: `chk-${Date.now()}-2`, title: 'Latihan presentasi', done: false },
+              ],
+            });
+          }
+          setActivityTitle('');
+          setActivityCourseId('');
+          setShowAddForm(false);
+        };
+
+        return (
+          <div className="fixed inset-0 bg-[#362331]/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-[10px] font-extrabold uppercase tracking-widest text-[#bb7593]">
+                    {language === 'id' ? 'Agenda Tanggal' : 'Date Agenda'}
+                  </div>
+                  <h3 className="text-base font-extrabold text-[#433343]">{selectedDateStr}</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedDateStr(null)}
+                  className="w-8 h-8 rounded-xl border border-[#f0e5eb] flex items-center justify-center text-[#8f7d8a] hover:bg-[#fff4f8]"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {/* Existing Activities on this Date */}
+              <div className="space-y-2">
+                {selSchedules.map((s) => {
+                  const course = getCourse(s.courseId);
+                  return (
+                    <div key={s.id} className="p-3 rounded-2xl bg-[#fae6ee]/50 border border-[#f5d5e3] text-xs">
+                      <div className="font-extrabold text-[#b34e77]">{course?.name || t.nav.courses}</div>
+                      <div className="text-[11px] text-[#8f7d8a]">{s.start} - {s.end} · {s.room}</div>
+                    </div>
+                  );
+                })}
+                {selTasks.map((item) => (
+                  <div key={item.id} className="p-3 rounded-2xl bg-[#f4effc] border border-[#e6dcf8] text-xs">
+                    <div className="font-extrabold text-[#6c4f99]">{item.title}</div>
+                    <div className="text-[11px] text-[#8f7d8a]">{t.nav.tasks} · {item.due.slice(11, 16)}</div>
+                  </div>
+                ))}
+                {selPres.map((item) => (
+                  <div key={item.id} className="p-3 rounded-2xl bg-[#fff0df] border border-[#fae0c3] text-xs">
+                    <div className="font-extrabold text-[#a87739]">{item.title}</div>
+                    <div className="text-[11px] text-[#8f7d8a]">{t.nav.presentations} · {item.startsAt.slice(11, 16)}</div>
+                  </div>
+                ))}
+                {selSchedules.length === 0 && selTasks.length === 0 && selPres.length === 0 && (
+                  <div className="p-4 rounded-2xl bg-[#fcfafb] border border-[#f0e5eb] text-center text-xs text-[#8f7d8a]">
+                    {language === 'id' ? 'Belum ada kegiatan di tanggal ini.' : 'No activities scheduled for this date.'}
+                  </div>
+                )}
+              </div>
+
+              {/* Toggle / Quick Add Form */}
+              {!showAddForm ? (
+                <button
+                  type="button"
+                  onClick={() => setShowAddForm(true)}
+                  className="w-full py-2.5 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d] transition-colors shadow-sm"
+                >
+                  + {language === 'id' ? 'Tambah Kegiatan di Tanggal Ini' : 'Add Activity on This Date'}
+                </button>
+              ) : (
+                <form onSubmit={handleAddActivity} className="pt-3 border-t border-[#f0e5eb] space-y-3">
+                  <div className="grid grid-cols-2 gap-2 p-1 bg-[#faf5f8] rounded-xl border border-[#f0e5eb]">
+                    <button
+                      type="button"
+                      onClick={() => setActivityType('task')}
+                      className={`py-1.5 rounded-lg text-xs font-bold ${
+                        activityType === 'task' ? 'bg-white text-[#b34e77] shadow-xs' : 'text-[#8f7d8a]'
+                      }`}
+                    >
+                      {t.quickAdd.tabTask}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActivityType('presentation')}
+                      className={`py-1.5 rounded-lg text-xs font-bold ${
+                        activityType === 'presentation' ? 'bg-white text-[#b34e77] shadow-xs' : 'text-[#8f7d8a]'
+                      }`}
+                    >
+                      {t.quickAdd.tabPres}
+                    </button>
+                  </div>
+
+                  <input
+                    type="text"
+                    required
+                    value={activityTitle}
+                    onChange={(e) => setActivityTitle(e.target.value)}
+                    placeholder={language === 'id' ? 'Judul kegiatan / tugas...' : 'Activity / task title...'}
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#e9dfe5] text-xs"
+                  />
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="time"
+                      value={activityTime}
+                      onChange={(e) => setActivityTime(e.target.value)}
+                      className="px-3 py-2 rounded-xl border border-[#e9dfe5] text-xs"
+                    />
+                    <select
+                      value={activityCourseId}
+                      onChange={(e) => setActivityCourseId(e.target.value)}
+                      className="px-3 py-2 rounded-xl border border-[#e9dfe5] text-xs bg-white"
+                    >
+                      <option value="">-</option>
+                      {state.courses.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowAddForm(false)}
+                      className="px-4 py-2 rounded-xl border border-[#ead7e0] text-[#a65b78] text-xs font-bold"
+                    >
+                      {t.common.cancel}
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-5 py-2 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d]"
+                    >
+                      {t.common.save}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };
