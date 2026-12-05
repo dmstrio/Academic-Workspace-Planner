@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 export const PresentationsView: React.FC = () => {
-  const { state, addPresentation, togglePresentationChecklist, deletePresentation, t } = useApp();
+  const { state, addPresentation, updatePresentation, togglePresentationChecklist, deletePresentation, t } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   // Form state
   const [title, setTitle] = useState('');
@@ -17,11 +18,24 @@ export const PresentationsView: React.FC = () => {
 
   const getCourse = (id?: string) => state.courses.find((c) => c.id === id);
 
+  const openEditModal = (pres: typeof state.presentations[number]) => {
+    setEditingId(pres.id);
+    setTitle(pres.title);
+    setTopic(pres.topic || '');
+    setCourseId(pres.courseId || '');
+    setDate(pres.startsAt.slice(0, 10));
+    setTime(pres.startsAt.slice(11, 16) || '10:00');
+    setLocation(pres.location || 'Ruang Kelas');
+    setMembers(pres.members || 'Aulia');
+    setDescription(pres.description || '');
+    setModalOpen(true);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !date) return;
 
-    addPresentation({
+    const payload = {
       title: title.trim(),
       topic: topic.trim() || undefined,
       courseId: courseId || undefined,
@@ -30,14 +44,23 @@ export const PresentationsView: React.FC = () => {
       location: location.trim(),
       members: members.trim(),
       description: description.trim() || undefined,
-      status: 'Upcoming',
-      checklist: [
-        { id: `chk-${Date.now()}-1`, title: 'Kumpulkan referensi materi', done: true },
-        { id: `chk-${Date.now()}-2`, title: 'Susun outline slide presentasi', done: false },
-        { id: `chk-${Date.now()}-3`, title: 'Finalisasi slide & latihan', done: false },
-      ],
-    });
+    };
 
+    if (editingId) {
+      updatePresentation(editingId, payload);
+    } else {
+      addPresentation({
+        ...payload,
+        status: 'Upcoming',
+        checklist: [
+          { id: `chk-${Date.now()}-1`, title: 'Kumpulkan referensi materi', done: true },
+          { id: `chk-${Date.now()}-2`, title: 'Susun outline slide presentasi', done: false },
+          { id: `chk-${Date.now()}-3`, title: 'Finalisasi slide & latihan', done: false },
+        ],
+      });
+    }
+
+    setEditingId(null);
     setTitle('');
     setTopic('');
     setDate('');
@@ -103,15 +126,26 @@ export const PresentationsView: React.FC = () => {
                     )}
                   </div>
 
-                  <button
-                    onClick={() => deletePresentation(pres.id)}
-                    className="w-7 h-7 rounded-lg border border-[#f0e5eb] flex items-center justify-center text-[#ca7595] hover:bg-[#fff0f1] transition-colors flex-shrink-0"
-                    title={t.common.delete}
-                  >
-                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                    </svg>
-                  </button>
+                  <div className="flex items-center gap-1.5 flex-shrink-0">
+                    <button
+                      onClick={() => openEditModal(pres)}
+                      className="w-7 h-7 rounded-lg border border-[#f0e5eb] flex items-center justify-center text-[#8f7d8a] hover:text-[#b34e77] hover:bg-[#fff4f8] transition-colors"
+                      title={t.common.edit}
+                    >
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                      </svg>
+                    </button>
+                    <button
+                      onClick={() => deletePresentation(pres.id)}
+                      className="w-7 h-7 rounded-lg border border-[#f0e5eb] flex items-center justify-center text-[#ca7595] hover:bg-[#fff0f1] transition-colors"
+                      title={t.common.delete}
+                    >
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs text-[#713f55] bg-[#fffafc] p-3 rounded-2xl border border-[#f5edf1]">

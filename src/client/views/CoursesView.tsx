@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 export const CoursesView: React.FC = () => {
-  const { state, addCourse, updateCourse, deleteCourse, t } = useApp();
+  const { state, addCourse, updateCourse, deleteCourse, addSchedule, deleteSchedule, language, t } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -10,6 +10,9 @@ export const CoursesView: React.FC = () => {
   const [lecturer, setLecturer] = useState('');
   const [room, setRoom] = useState('');
   const [color, setColor] = useState('#d8759b');
+  const [schedWeekday, setSchedWeekday] = useState(1);
+  const [schedStart, setSchedStart] = useState('08:00');
+  const [schedEnd, setSchedEnd] = useState('09:40');
 
   const openEditModal = (course: typeof state.courses[number]) => {
     setEditingId(course.id);
@@ -247,6 +250,77 @@ export const CoursesView: React.FC = () => {
                   ))}
                 </div>
               </div>
+
+              {editingId && (
+                <div className="pt-2 border-t border-[#f6edf1] space-y-2">
+                  <label className="block text-[11px] font-bold text-[#433343]">
+                    {t.courses.schedule}
+                  </label>
+                  <div className="space-y-1.5 max-h-28 overflow-y-auto">
+                    {state.schedules
+                      .filter((s) => s.courseId === editingId)
+                      .map((s) => (
+                        <div
+                          key={s.id}
+                          className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#faf7f9] text-[11px]"
+                        >
+                          <span className="font-semibold text-[#433343]">
+                            {t.calendar.daysShort[(s.weekday + 6) % 7]} · {s.start} - {s.end}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => deleteSchedule(s.id)}
+                            className="text-[#c75f6a] font-bold hover:underline"
+                          >
+                            {t.common.delete}
+                          </button>
+                        </div>
+                      ))}
+                  </div>
+                  <div className="grid grid-cols-4 gap-1.5 pt-1">
+                    <select
+                      value={schedWeekday}
+                      onChange={(e) => setSchedWeekday(Number(e.target.value))}
+                      className="col-span-2 px-2 py-1.5 rounded-lg border border-[#e9dfe5] text-[11px] bg-white"
+                    >
+                      <option value={1}>{language === 'id' ? 'Senin' : 'Monday'}</option>
+                      <option value={2}>{language === 'id' ? 'Selasa' : 'Tuesday'}</option>
+                      <option value={3}>{language === 'id' ? 'Rabu' : 'Wednesday'}</option>
+                      <option value={4}>{language === 'id' ? 'Kamis' : 'Thursday'}</option>
+                      <option value={5}>{language === 'id' ? 'Jumat' : 'Friday'}</option>
+                      <option value={6}>{language === 'id' ? 'Sabtu' : 'Saturday'}</option>
+                      <option value={0}>{language === 'id' ? 'Minggu' : 'Sunday'}</option>
+                    </select>
+                    <input
+                      type="time"
+                      value={schedStart}
+                      onChange={(e) => setSchedStart(e.target.value)}
+                      className="px-1.5 py-1.5 rounded-lg border border-[#e9dfe5] text-[11px]"
+                    />
+                    <input
+                      type="time"
+                      value={schedEnd}
+                      onChange={(e) => setSchedEnd(e.target.value)}
+                      className="px-1.5 py-1.5 rounded-lg border border-[#e9dfe5] text-[11px]"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addSchedule({
+                        courseId: editingId,
+                        weekday: schedWeekday,
+                        start: schedStart,
+                        end: schedEnd,
+                        room: room || 'Ruang Kelas',
+                      });
+                    }}
+                    className="w-full py-1.5 rounded-xl bg-[#faedf3] text-[#ad5278] text-[11px] font-bold hover:bg-[#f6dce7] transition-colors"
+                  >
+                    + {language === 'id' ? 'Tambah Jam Kuliah' : 'Add Class Time'}
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="flex justify-end gap-2 pt-2">

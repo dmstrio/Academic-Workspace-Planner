@@ -235,10 +235,12 @@ interface AppContextType {
   addTask: (task: Omit<TaskItem, 'id'>) => void;
   updateTask: (taskId: string, updates: Partial<Omit<TaskItem, 'id'>>) => void;
   deleteTask: (taskId: string) => void;
-  // Courses
+  // Courses & Schedules
   addCourse: (course: Omit<Course, 'id'>) => void;
   updateCourse: (courseId: string, updates: Partial<Omit<Course, 'id'>>) => void;
   deleteCourse: (courseId: string) => void;
+  addSchedule: (schedule: Omit<AcademicState['schedules'][number], 'id'>) => void;
+  deleteSchedule: (scheduleId: string) => void;
   // Presentations
   addPresentation: (presentation: Omit<PresentationItem, 'id'>) => void;
   updatePresentation: (presId: string, updates: Partial<Omit<PresentationItem, 'id'>>) => void;
@@ -456,6 +458,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ...prev,
       courses: prev.courses.filter((c) => c.id !== courseId),
       schedules: prev.schedules.filter((s) => s.courseId !== courseId),
+    }));
+  };
+
+  const addSchedule = (schedule: Omit<AcademicState['schedules'][number], 'id'>) => {
+    const item = {
+      ...schedule,
+      id: `sched-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    };
+    setState((prev) => ({
+      ...prev,
+      schedules: [...prev.schedules, item],
+    }));
+  };
+
+  const deleteSchedule = (scheduleId: string) => {
+    setState((prev) => ({
+      ...prev,
+      schedules: prev.schedules.filter((s) => s.id !== scheduleId),
     }));
   };
 
@@ -686,6 +706,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addCourse,
         updateCourse,
         deleteCourse,
+        addSchedule,
+        deleteSchedule,
         addPresentation,
         updatePresentation,
         togglePresentationChecklist,
