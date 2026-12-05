@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import type {
   AcademicState,
   Course,
@@ -9,8 +9,9 @@ import type {
   ChatMessage,
 } from '../types/academic';
 import { translations, type Language, type TranslationKeys } from '../i18n/translations';
+import { supabase } from '../lib/supabase';
 
-const STORAGE_KEY = 'aulias_academy_state_v1';
+const WORKSPACE_ID = 'aulia-default';
 
 const getInitialSeed = (): AcademicState => {
   const now = new Date();
@@ -259,24 +260,64 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [state, setState] = useState<AcademicState>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        return JSON.parse(saved);
-      }
-    } catch (e) {
-      console.warn('Failed to parse saved state from localStorage', e);
-    }
-    return getInitialSeed();
-  });
+  const [state, setState] = useState<AcademicState>(() => getInitialSeed());
+  const isHydratedRef = useRef(false);
 
+  // Load workspace state from Supabase on mount
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      console.warn('Failed to save state to localStorage', e);
+    let cancelled = false;
+    async function loadFromSupabase() {
+      if (!supabase) {
+        isHydratedRef.current = true;
+        return;
+      }
+      try {
+        const { data, error } = await supabase
+          .from('academic_workspaces')
+          .select('state')
+          .eq('id', WORKSPACE_ID)
+          .maybeSingle();
+
+        if (!cancelled) {
+          if (!error && data?.state) {
+            setState(data.state as AcademicState);
+          } else if (!error && !data) {
+            const seed = getInitialSeed();
+            await supabase.from('academic_workspaces').upsert({
+              id: WORKSPACE_ID,
+              state: seed,
+              updated_at: new Date().toISOString(),
+            });
+          }
+          isHydratedRef.current = true;
+        }
+      } catch (e) {
+        console.warn('Failed to load state from Supabase:', e);
+        if (!cancelled) isHydratedRef.current = true;
+      }
     }
+    loadFromSupabase();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Persist workspace state changes to Supabase (debounced)
+  useEffect(() => {
+    const client = supabase;
+    if (!isHydratedRef.current || !client) return;
+    const timer = setTimeout(async () => {
+      try {
+        await client.from('academic_workspaces').upsert({
+          id: WORKSPACE_ID,
+          state,
+          updated_at: new Date().toISOString(),
+        });
+      } catch (e) {
+        console.warn('Failed to save state to Supabase:', e);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
   }, [state]);
 
   const toggleTask = (taskId: string) => {
@@ -547,7 +588,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const resetToDefault = () => {
-    localStorage.removeItem(STORAGE_KEY);
     setState(getInitialSeed());
   };
 

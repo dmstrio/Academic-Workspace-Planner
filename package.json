@@ -22,6 +22,7 @@
     "spike:cpu:worker": "wrangler dev -c spikes/cpu-bench/wrangler.jsonc"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.13",
     "react": "^19.3.1",
