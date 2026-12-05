@@ -302,6 +302,63 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, []);
 
+  // Automatic 24-hour deadline & presentation reminder check
+  useEffect(() => {
+    const now = Date.now();
+    const oneDayMs = 24 * 60 * 60 * 1000;
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const newNotifs: AcademicState['notifications'] = [];
+
+    state.tasks.forEach((task) => {
+      if (task.status === 'Completed') return;
+      const dueMs = new Date(task.due).getTime();
+      if (!Number.isNaN(dueMs) && dueMs >= now && dueMs - now <= oneDayMs) {
+        const remId = `auto-task-${task.id}-${todayKey}`;
+        if (!state.notifications.some((n) => n.id === remId)) {
+          newNotifs.push({
+            id: remId,
+            title: state.settings.language === 'en' ? 'Upcoming Task Deadline' : 'Pengingat Tenggat Tugas',
+            message: `${task.title} (${task.due.replace('T', ' ')})`,
+            date: new Date().toISOString(),
+            read: false,
+            type: 'task',
+          });
+        }
+      }
+    });
+
+    state.presentations.forEach((pres) => {
+      if (pres.status === 'Presented') return;
+      const startMs = new Date(pres.startsAt).getTime();
+      if (!Number.isNaN(startMs) && startMs >= now && startMs - now <= oneDayMs) {
+        const remId = `auto-pres-${pres.id}-${todayKey}`;
+        if (!state.notifications.some((n) => n.id === remId)) {
+          newNotifs.push({
+            id: remId,
+            title: state.settings.language === 'en' ? 'Upcoming Presentation' : 'Pengingat Presentasi',
+            message: `${pres.title} (${pres.startsAt.replace('T', ' ')})`,
+            date: new Date().toISOString(),
+            read: false,
+            type: 'presentation',
+          });
+        }
+      }
+    });
+
+    if (newNotifs.length > 0) {
+      setState((prev) => ({
+        ...prev,
+        notifications: [...newNotifs, ...prev.notifications],
+      }));
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        new Notification("Aulia's Academy", {
+          body: newNotifs[0].title + ': ' + newNotifs[0].message,
+          icon: '/icon-192.png',
+        });
+      }
+    }
+  }, [state.tasks.length, state.presentations.length]);
+
   // Persist workspace state changes to Supabase (debounced)
   useEffect(() => {
     const client = supabase;

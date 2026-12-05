@@ -5,6 +5,7 @@ import { BottomNav } from './components/BottomNav';
 import { Brand } from './components/Brand';
 import { QuickAddModal } from './components/QuickAddModal';
 import { MobileDrawer } from './components/MobileDrawer';
+import { LockScreen } from './components/LockScreen';
 
 import { DashboardView } from './views/DashboardView';
 import { CalendarView } from './views/CalendarView';
@@ -22,6 +23,7 @@ const MainWorkspace: React.FC = () => {
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
   const [quickAddOpen, setQuickAddOpen] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const [isUnlocked, setIsUnlocked] = useState<boolean>(false);
 
   const tabTitles: Record<string, string> = {
     dashboard: t.nav.dashboard,
@@ -72,6 +74,16 @@ const MainWorkspace: React.FC = () => {
         );
     }
   };
+
+  if (state.settings.accessPin && state.settings.accessPin.length >= 4 && !isUnlocked) {
+    return (
+      <LockScreen
+        expectedPin={state.settings.accessPin}
+        onUnlock={() => setIsUnlocked(true)}
+        language={language}
+      />
+    );
+  }
 
   return (
     <div className="flex min-h-screen w-full max-w-full overflow-x-hidden bg-[#fcfafb] text-[#433343]">

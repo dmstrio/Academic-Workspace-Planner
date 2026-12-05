@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext';
 export const CalendarView: React.FC = () => {
   const { state, language, t } = useApp();
   const [viewMode, setViewMode] = useState<'month' | 'week' | 'day'>('month');
-  const [currentDate, setCurrentDate] = useState<Date>(new Date(2026, 9, 24)); // October 24, 2026
+  const [currentDate, setCurrentDate] = useState<Date>(() => new Date());
 
   const getCourse = (courseId?: string) => state.courses.find((c) => c.id === courseId);
 
@@ -45,10 +45,18 @@ export const CalendarView: React.FC = () => {
     year: 'numeric',
   });
 
-  // Generate 35 cells for current month grid (Oct 2026)
-  const monthDays = Array.from({ length: 35 }, (_, i) => {
-    const dayNum = i - 3; // Offset for Oct 2026 starting on Thursday
-    return dayNum > 0 && dayNum <= 31 ? dayNum : null;
+  // Dynamic month grid calculation (Monday-first)
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+  const firstDayOfMonth = new Date(year, month, 1).getDay(); // 0=Sun..6=Sat
+  const startOffset = (firstDayOfMonth + 6) % 7; // 0=Mon..6=Sun
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const totalCells = startOffset + daysInMonth > 35 ? 42 : 35;
+  const today = new Date();
+
+  const monthDays = Array.from({ length: totalCells }, (_, i) => {
+    const dayNum = i - startOffset + 1;
+    return dayNum > 0 && dayNum <= daysInMonth ? dayNum : null;
   });
 
   return (
@@ -141,12 +149,20 @@ export const CalendarView: React.FC = () => {
 
           <div className="grid grid-cols-7 divide-x divide-y divide-[#f6edf1]">
             {monthDays.map((d, idx) => {
-              const isToday = d === 24;
-              const dateStr = d ? `2026-10-${String(d).padStart(2, '0')}` : null;
+              const isToday =
+                d !== null &&
+                today.getFullYear() === year &&
+                today.getMonth() === month &&
+                today.getDate() === d;
+              const dateStr = d
+                ? `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+                : null;
               const dayTasks = dateStr ? state.tasks.filter((t) => t.due.startsWith(dateStr)) : [];
               const dayPresentations = dateStr
                 ? state.presentations.filter((p) => p.startsAt.startsWith(dateStr))
                 : [];
+              const weekday = d ? new Date(year, month, d).getDay() : -1;
+              const daySchedules = d ? state.schedules.filter((s) => s.weekday === weekday) : [];
 
               return (
                 <div
@@ -187,11 +203,18 @@ export const CalendarView: React.FC = () => {
                         {p.title}
                       </div>
                     ))}
-                    {d === 24 && (
-                      <div className="text-[8px] sm:text-[9px] font-bold px-1 sm:px-1.5 py-0.5 rounded bg-[#fae6ee] text-[#b34e77] truncate">
-                        Komunikasi Massa (08:00)
-                      </div>
-                    )}
+                    {daySchedules.slice(0, 2).map((s) => {
+                      const course = getCourse(s.courseId);
+                      return (
+                        <div
+                          key={s.id}
+                          className="text-[8px] sm:text-[9px] font-bold px-1 sm:px-1.5 py-0.5 rounded bg-[#fae6ee] text-[#b34e77] truncate"
+                          title={`${course?.name || 'Kelas'} (${s.start})`}
+                        >
+                          {course?.name || 'Kelas'} ({s.start})
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               );

@@ -109,6 +109,7 @@ export interface UserSettings {
   weekStartsMonday: boolean;
   notifEnabled: boolean;
   language: 'id' | 'en';
+  accessPin?: string;
 }
 
 export interface AcademicState {

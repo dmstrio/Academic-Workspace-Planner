@@ -155,6 +155,20 @@ export const SettingsView: React.FC = () => {
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#e9dfe5] text-xs bg-[#faf7f9] text-[#8f7d8a]"
             />
           </div>
+          <div className="sm:col-span-2">
+            <label className="block text-[11px] font-bold text-[#433343] mb-1">
+              {language === 'id' ? 'PIN Keamanan Akses (Opsional, 4-6 digit)' : 'Private Access PIN (Optional, 4-6 digits)'}
+            </label>
+            <input
+              type="password"
+              inputMode="numeric"
+              maxLength={6}
+              value={state.settings.accessPin || ''}
+              onChange={(e) => updateSettings({ accessPin: e.target.value.replace(/\D/g, '') })}
+              placeholder={language === 'id' ? 'Kosongkan jika tidak ingin menggunakan PIN' : 'Leave blank to disable PIN lock'}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee]"
+            />
+          </div>
         </div>
       </div>
 
