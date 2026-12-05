@@ -140,7 +140,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
   ];
 
   return (
-    <aside className="w-64 h-screen sticky top-0 bg-white border-r border-[#f0e5eb] flex flex-col p-5 select-none hidden lg:flex">
+    <aside className="w-64 h-screen fixed inset-y-0 left-0 z-30 bg-white border-r border-[#f0e5eb] flex-col p-5 select-none hidden lg:flex">
       <div className="pb-6 px-2">
         <Brand />
       </div>

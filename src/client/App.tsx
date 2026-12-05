@@ -91,7 +91,7 @@ const MainWorkspace: React.FC = () => {
       <Sidebar currentTab={currentTab} onSelectTab={setCurrentTab} />
 
       {/* Main Workspace */}
-      <div className="flex-1 flex flex-col min-w-0 w-full max-w-full overflow-x-hidden">
+      <div className="flex-1 flex flex-col min-w-0 w-full max-w-full lg:pl-64 overflow-x-hidden">
         {/* Topbar */}
         <header className="h-16 sm:h-20 bg-white/85 backdrop-blur-md border-b border-[#f0e5eb] px-4 sm:px-8 lg:px-10 flex items-center justify-between sticky top-0 z-20 w-full max-w-full">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
