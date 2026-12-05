@@ -6,6 +6,7 @@ export const SettingsView: React.FC = () => {
   const { state, updateSettings, resetToDefault, importState, language, setLanguage, t } = useApp();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [guideOpen, setGuideOpen] = useState<boolean>(false);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -261,6 +262,117 @@ export const SettingsView: React.FC = () => {
             {t.settings.resetData}
           </button>
         </div>
+      </div>
+
+      {/* System User Guide / Buku Panduan */}
+      <div className="bg-white rounded-3xl p-6 border border-[#f0e5eb] shadow-card space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-extrabold text-[#433343]">
+              {language === 'id' ? 'Buku Panduan Penggunaan Sistem' : 'System User Guide'}
+            </h3>
+            <p className="text-xs text-[#8f7d8a] mt-0.5">
+              {language === 'id'
+                ? 'Penjelasan tujuan sistem, fungsi setiap menu, dan panduan penggunaan sehari-hari.'
+                : 'Overview of system goals, feature functions, and daily workflow instructions.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setGuideOpen((v) => !v)}
+            className="self-start sm:self-auto px-4 py-2 rounded-xl bg-[#faedf3] text-[#ad5278] text-xs font-bold hover:bg-[#f6dce7] transition-colors"
+          >
+            {guideOpen
+              ? language === 'id'
+                ? 'Tutup Panduan'
+                : 'Close Guide'
+              : language === 'id'
+                ? 'Buka Panduan'
+                : 'Open Guide'}
+          </button>
+        </div>
+
+        {guideOpen && (
+          <div className="pt-3 border-t border-[#f6edf1] space-y-5 text-xs text-[#433343] leading-relaxed">
+            {/* Target & Tujuan */}
+            <div className="p-4 rounded-2xl bg-[#fffafc] border border-[#f5edf1] space-y-1.5">
+              <div className="font-extrabold text-[#b34e77] uppercase tracking-wider text-[10px]">
+                {language === 'id' ? 'Tujuan & Target Sistem' : 'System Purpose & Target'}
+              </div>
+              <p className="text-[#594253]">
+                {language === 'id'
+                  ? "Aulia's Academy dirancang sebagai ruang kerja akademik terpadu untuk membantu mahasiswa mengelola jadwal kuliah, tenggat tugas, persiapan presentasi, penyimpanan materi, serta menjaga konsistensi waktu belajar secara terstruktur dan tersimpan aman di cloud."
+                  : "Aulia's Academy is designed as a unified academic workspace to help students organize class schedules, assignment deadlines, presentation prep, course files, and focus sessions in a structured cloud-synced environment."}
+              </p>
+            </div>
+
+            {/* Fungsi Setiap Fitur */}
+            <div className="space-y-2">
+              <div className="font-extrabold text-[#433343]">
+                {language === 'id' ? '1. Fungsi Setiap Menu' : '1. Feature Overview'}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {(language === 'id'
+                  ? [
+                      ['Beranda', 'Ringkasan kelas hari ini, tugas prioritas, presentasi terdekat, dan progres penyelesaian tugas.'],
+                      ['Kalender', 'Tampilan jadwal bulanan/mingguan/harian serta ekspor jadwal ke file .ics untuk kalender HP.'],
+                      ['Mata Kuliah', 'Daftar seluruh mata kuliah aktif beserta kode, nama dosen, ruang kelas, dan warna label.'],
+                      ['Tugas', 'Pencatatan tugas kuliah dengan skala prioritas, tenggat waktu, checklist, dan tombol Edit.'],
+                      ['Presentasi', 'Perencanaan topik presentasi individu/kelompok, ruang, anggota, dan checklist persiapan.'],
+                      ['Berkas Saya', 'Unggah dan simpan file materi kuliah (PDF, PPT, DOC, gambar) langsung ke Supabase Storage.'],
+                      ['Timer Fokus', 'Pengatur waktu belajar metode Pomodoro (25 menit fokus, 5 menit istirahat) dengan alarm suara.'],
+                      ['Statistik Belajar', 'Grafik aktivitas waktu fokus 7 hari terakhir, rasio tugas selesai, dan ekspor laporan .CSV.'],
+                      ['Pemberitahuan', 'Pusat riwayat pengingat otomatis H-1 tenggat tugas dan jadwal presentasi terdekat.'],
+                      ['Pengaturan', 'Ubah profil, bahasa (ID/EN), PIN keamanan akses, serta cadangan data (Export/Import JSON).'],
+                    ]
+                  : [
+                      ['Dashboard', 'Overview of today’s classes, priority tasks, upcoming presentations, and completion progress.'],
+                      ['Calendar', 'Monthly, weekly, and daily schedule view with .ics export for phone calendars.'],
+                      ['Courses', 'Directory of active courses including course codes, lecturers, rooms, and color labels.'],
+                      ['Assignments', 'Coursework tracker with priority levels, deadlines, checklists, and Edit support.'],
+                      ['Presentations', 'Plan individual or group presentations with topics, rooms, members, and prep checklists.'],
+                      ['My Files', 'Upload and store course materials (PDF, PPT, DOC, images) directly in Supabase Storage.'],
+                      ['Focus Timer', 'Pomodoro study timer (25m focus, 5m break) with audio chime notification.'],
+                      ['Study Insights', '7-day focus activity chart, task completion rate, and .CSV report export.'],
+                      ['Notifications', 'Automatic 24-hour reminders for upcoming assignment deadlines and presentations.'],
+                      ['Settings', 'Manage profile, language (ID/EN), private access PIN, and JSON data backups.'],
+                    ]
+                ).map(([name, desc]) => (
+                  <div key={name} className="p-3 rounded-xl bg-[#fcfafb] border border-[#f0e5eb]">
+                    <div className="font-extrabold text-[#433343]">{name}</div>
+                    <div className="text-[11px] text-[#8f7d8a] mt-0.5">{desc}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Cara Penggunaan */}
+            <div className="space-y-2">
+              <div className="font-extrabold text-[#433343]">
+                {language === 'id' ? '2. Cara Penggunaan Sehari-hari' : '2. Daily Workflow'}
+              </div>
+              <ol className="list-decimal list-inside space-y-1.5 text-[#594253]">
+                {language === 'id' ? (
+                  <>
+                    <li>Tambahkan seluruh mata kuliah semester aktif di menu <b>Mata Kuliah</b>.</li>
+                    <li>Catat tugas dan jadwal presentasi melalui menu <b>Tugas</b>, <b>Presentasi</b>, atau tombol <b>Tambah</b>.</li>
+                    <li>Unggah silabus, modul, atau slide presentasi ke menu <b>Berkas Saya</b> agar tersimpan di cloud.</li>
+                    <li>Gunakan <b>Timer Fokus</b> saat belajar agar durasi fokus tercatat otomatis ke <b>Statistik Belajar</b>.</li>
+                    <li>Aktifkan <b>PIN Keamanan Akses</b> di halaman Pengaturan jika ingin mengunci ruang akademik Anda.</li>
+                  </>
+                ) : (
+                  <>
+                    <li>Add all active semester courses in the <b>Courses</b> menu.</li>
+                    <li>Record assignments and presentations via <b>Assignments</b>, <b>Presentations</b>, or the <b>Add</b> button.</li>
+                    <li>Upload syllabi, modules, or slide decks to <b>My Files</b> for cloud storage.</li>
+                    <li>Use the <b>Focus Timer</b> while studying to automatically log focus minutes to <b>Study Insights</b>.</li>
+                    <li>Set a <b>Private Access PIN</b> in Settings if you want to lock your academic workspace.</li>
+                  </>
+                )}
+              </ol>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
