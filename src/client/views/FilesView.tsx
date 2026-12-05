@@ -84,23 +84,6 @@ export const FilesView: React.FC = () => {
         </button>
       </div>
 
-      {/* Zero Cost & Privacy Notice */}
-      <div className="bg-gradient-to-r from-[#fae5ee] via-[#fff4f8] to-white rounded-3xl p-6 border border-[#f0dce6] shadow-card flex items-start gap-4">
-        <div className="w-10 h-10 rounded-2xl bg-[#f8dbe7] text-[#b34e77] flex items-center justify-center flex-shrink-0 mt-0.5">
-          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-          </svg>
-        </div>
-        <div className="space-y-1">
-          <h3 className="text-sm font-extrabold text-[#433343]">
-            {t.files.privacyCardTitle}
-          </h3>
-          <p className="text-xs text-[#8f7d8a] leading-relaxed">
-            {t.files.privacyCardDesc}
-          </p>
-        </div>
-      </div>
-
       {/* File Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {state.files.length === 0 ? (
