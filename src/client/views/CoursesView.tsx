@@ -2,24 +2,41 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 export const CoursesView: React.FC = () => {
-  const { state, addCourse, deleteCourse, t } = useApp();
+  const { state, addCourse, updateCourse, deleteCourse, t } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [lecturer, setLecturer] = useState('');
   const [room, setRoom] = useState('');
   const [color, setColor] = useState('#d8759b');
 
+  const openEditModal = (course: typeof state.courses[number]) => {
+    setEditingId(course.id);
+    setName(course.name);
+    setCode(course.code);
+    setLecturer(course.lecturer);
+    setRoom(course.room || '');
+    setColor(course.color);
+    setModalOpen(true);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    addCourse({
+    const payload = {
       name: name.trim(),
       code: code.trim().toUpperCase(),
       lecturer: lecturer.trim(),
       room: room.trim(),
       color,
-    });
+    };
+    if (editingId) {
+      updateCourse(editingId, payload);
+    } else {
+      addCourse(payload);
+    }
+    setEditingId(null);
     setName('');
     setCode('');
     setLecturer('');
@@ -84,19 +101,30 @@ export const CoursesView: React.FC = () => {
                     </div>
                   </div>
 
-                  <button
-                    onClick={() => {
-                      if (confirm(t.courses.deleteConfirm)) {
-                        deleteCourse(course.id);
-                      }
-                    }}
-                    className="w-7 h-7 rounded-lg border border-[#f0e5eb] flex items-center justify-center text-[#ca7595] hover:bg-[#fff0f1] transition-colors"
-                    title={t.common.delete}
-                  >
-                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                    </svg>
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => openEditModal(course)}
+                      className="w-7 h-7 rounded-lg border border-[#f0e5eb] flex items-center justify-center text-[#8f7d8a] hover:text-[#b34e77] hover:bg-[#fff4f8] transition-colors"
+                      title={t.common.edit}
+                    >
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                      </svg>
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (confirm(t.courses.deleteConfirm)) {
+                          deleteCourse(course.id);
+                        }
+                      }}
+                      className="w-7 h-7 rounded-lg border border-[#f0e5eb] flex items-center justify-center text-[#ca7595] hover:bg-[#fff0f1] transition-colors"
+                      title={t.common.delete}
+                    >
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="space-y-1.5 text-xs text-[#8f7d8a] pt-1">
@@ -134,7 +162,9 @@ export const CoursesView: React.FC = () => {
             className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#433343]">{t.courses.modalTitle}</h3>
+              <h3 className="text-base font-extrabold text-[#433343]">
+                {editingId ? t.common.edit : t.courses.modalTitle}
+              </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}

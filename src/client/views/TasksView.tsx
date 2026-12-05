@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 export const TasksView: React.FC = () => {
-  const { state, toggleTask, addTask, deleteTask, t } = useApp();
+  const { state, toggleTask, addTask, updateTask, deleteTask, t } = useApp();
   const [filter, setFilter] = useState<'All' | 'To Do' | 'Completed'>('All');
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   // Form state
   const [title, setTitle] = useState('');
@@ -25,20 +26,40 @@ export const TasksView: React.FC = () => {
     })
     .filter((tItem) => tItem.title.toLowerCase().includes(search.toLowerCase()));
 
+  const openEditTask = (task: typeof state.tasks[number]) => {
+    setEditingId(task.id);
+    setTitle(task.title);
+    setCourseId(task.courseId || '');
+    setDueDate(task.due.slice(0, 10));
+    setDueTime(task.due.slice(11, 16) || '23:59');
+    setPriority(task.priority);
+    setDescription(task.description || '');
+    setModalOpen(true);
+  };
+
   const handleCreateTask = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !dueDate) return;
 
-    addTask({
+    const payload = {
       title: title.trim(),
       courseId: courseId || undefined,
       description: description.trim() || undefined,
       due: `${dueDate}T${dueTime || '23:59'}`,
       priority,
-      status: 'To Do',
-      reminderOffsetMinutes: 1440,
-    });
+    };
 
+    if (editingId) {
+      updateTask(editingId, payload);
+    } else {
+      addTask({
+        ...payload,
+        status: 'To Do',
+        reminderOffsetMinutes: 1440,
+      });
+    }
+
+    setEditingId(null);
     setTitle('');
     setDescription('');
     setDueDate('');
@@ -227,6 +248,13 @@ export const TasksView: React.FC = () => {
                     >
                       {priorityLabels[task.priority]}
                     </span>
+
+                    <button
+                      onClick={() => openEditTask(task)}
+                      className="ml-auto text-[10px] font-bold text-[#8f7d8a] hover:text-[#b34e77]"
+                    >
+                      {t.common.edit}
+                    </button>
                   </div>
                 </div>
               </div>
@@ -243,7 +271,9 @@ export const TasksView: React.FC = () => {
             className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#433343]">{t.tasks.modalTitle}</h3>
+              <h3 className="text-base font-extrabold text-[#433343]">
+                {editingId ? t.common.edit : t.tasks.modalTitle}
+              </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}

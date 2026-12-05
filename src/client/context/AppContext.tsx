@@ -233,12 +233,15 @@ interface AppContextType {
   // Tasks
   toggleTask: (taskId: string) => void;
   addTask: (task: Omit<TaskItem, 'id'>) => void;
+  updateTask: (taskId: string, updates: Partial<Omit<TaskItem, 'id'>>) => void;
   deleteTask: (taskId: string) => void;
   // Courses
   addCourse: (course: Omit<Course, 'id'>) => void;
+  updateCourse: (courseId: string, updates: Partial<Omit<Course, 'id'>>) => void;
   deleteCourse: (courseId: string) => void;
   // Presentations
   addPresentation: (presentation: Omit<PresentationItem, 'id'>) => void;
+  updatePresentation: (presId: string, updates: Partial<Omit<PresentationItem, 'id'>>) => void;
   togglePresentationChecklist: (presId: string, checkId: string) => void;
   deletePresentation: (presId: string) => void;
   // Files
@@ -416,6 +419,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }));
   };
 
+  const updateTask = (taskId: string, updates: Partial<Omit<TaskItem, 'id'>>) => {
+    setState((prev) => ({
+      ...prev,
+      tasks: prev.tasks.map((t) => (t.id === taskId ? { ...t, ...updates } : t)),
+    }));
+  };
+
   const deleteTask = (taskId: string) => {
     setState((prev) => ({
       ...prev,
@@ -431,6 +441,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setState((prev) => ({
       ...prev,
       courses: [...prev.courses, item],
+    }));
+  };
+
+  const updateCourse = (courseId: string, updates: Partial<Omit<Course, 'id'>>) => {
+    setState((prev) => ({
+      ...prev,
+      courses: prev.courses.map((c) => (c.id === courseId ? { ...c, ...updates } : c)),
     }));
   };
 
@@ -450,6 +467,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setState((prev) => ({
       ...prev,
       presentations: [item, ...prev.presentations],
+    }));
+  };
+
+  const updatePresentation = (presId: string, updates: Partial<Omit<PresentationItem, 'id'>>) => {
+    setState((prev) => ({
+      ...prev,
+      presentations: prev.presentations.map((p) => (p.id === presId ? { ...p, ...updates } : p)),
     }));
   };
 
@@ -657,10 +681,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         t,
         toggleTask,
         addTask,
+        updateTask,
         deleteTask,
         addCourse,
+        updateCourse,
         deleteCourse,
         addPresentation,
+        updatePresentation,
         togglePresentationChecklist,
         deletePresentation,
         addFileReference,

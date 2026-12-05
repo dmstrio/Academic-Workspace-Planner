@@ -13,6 +13,8 @@ export const DashboardView: React.FC<{
     state.tasks.length > 0 ? Math.round((completedTasks.length / state.tasks.length) * 100) : 0;
   const upcomingPresentations = state.presentations.filter((p) => p.status !== 'Presented');
   const nextPresentation = upcomingPresentations[0];
+  const todayWeekday = new Date().getDay();
+  const todaySchedules = state.schedules.filter((s) => s.weekday === todayWeekday);
 
   const getCourse = (courseId?: string) => state.courses.find((c) => c.id === courseId);
 
@@ -70,7 +72,7 @@ export const DashboardView: React.FC<{
         >
           <div>
             <div className="text-[11px] font-semibold text-[#8f7d8a]">{t.dashboard.statClasses}</div>
-            <div className="text-2xl font-extrabold text-[#433343] mt-1">2</div>
+            <div className="text-2xl font-extrabold text-[#433343] mt-1">{todaySchedules.length}</div>
             <div className="text-[10px] text-[#8f7d8a] mt-0.5">{t.dashboard.statClassesSub}</div>
           </div>
           <div className="w-10 h-10 rounded-xl bg-[#fcecf3] text-[#d06e94] flex items-center justify-center">
@@ -203,40 +205,43 @@ export const DashboardView: React.FC<{
                 <p className="text-xs text-[#8f7d8a]">{t.dashboard.agendaSub}</p>
               </div>
               <span className="px-2.5 py-1 rounded-full bg-[#faedf3] text-[#ad5278] text-[10px] font-extrabold">
-                2 activities
+                {todaySchedules.length} {todaySchedules.length === 1 ? 'kelas' : 'kelas'}
               </span>
             </div>
 
             <div className="space-y-3 pt-2">
-              <div className="flex items-start gap-4 p-3.5 rounded-2xl bg-[#fffafc] border border-[#f5edf1]">
-                <div className="text-xs font-extrabold text-[#8f7d8a] pt-0.5 w-14">08:00</div>
-                <div className="w-1.5 h-10 rounded-full bg-[#d8759b]" />
-                <div className="flex-1">
-                  <div className="text-xs font-extrabold text-[#433343]">Komunikasi Massa</div>
-                  <div className="text-[11px] text-[#8f7d8a]">Gedung A · R204 · Dr. Maya Putri, M.I.Kom</div>
+              {todaySchedules.length === 0 ? (
+                <div className="py-6 text-center text-xs text-[#8f7d8a]">
+                  {t.dashboard.noAgenda}
                 </div>
-                <button
-                  onClick={() => onNavigateTab('calendar')}
-                  className="text-xs font-bold text-[#b34e77] hover:underline"
-                >
-                  Detail →
-                </button>
-              </div>
-
-              <div className="flex items-start gap-4 p-3.5 rounded-2xl bg-[#fffafc] border border-[#f5edf1]">
-                <div className="text-xs font-extrabold text-[#8f7d8a] pt-0.5 w-14">13:00</div>
-                <div className="w-1.5 h-10 rounded-full bg-[#a789cf]" />
-                <div className="flex-1">
-                  <div className="text-xs font-extrabold text-[#433343]">Media dan Identitas</div>
-                  <div className="text-[11px] text-[#8f7d8a]">Gedung B · R302 · Dr. Nabila</div>
-                </div>
-                <button
-                  onClick={() => onNavigateTab('calendar')}
-                  className="text-xs font-bold text-[#b34e77] hover:underline"
-                >
-                  Detail →
-                </button>
-              </div>
+              ) : (
+                todaySchedules.map((sched) => {
+                  const course = getCourse(sched.courseId);
+                  return (
+                    <div key={sched.id} className="flex items-start gap-4 p-3.5 rounded-2xl bg-[#fffafc] border border-[#f5edf1]">
+                      <div className="text-xs font-extrabold text-[#8f7d8a] pt-0.5 w-14">{sched.start}</div>
+                      <div
+                        className="w-1.5 h-10 rounded-full flex-shrink-0"
+                        style={{ backgroundColor: course?.color || '#d8759b' }}
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="text-xs font-extrabold text-[#433343] truncate">
+                          {course?.name || 'Mata Kuliah'}
+                        </div>
+                        <div className="text-[11px] text-[#8f7d8a] truncate">
+                          {sched.room} · {course?.lecturer || '-'}
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => onNavigateTab('calendar')}
+                        className="text-xs font-bold text-[#b34e77] hover:underline flex-shrink-0"
+                      >
+                        Detail →
+                      </button>
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
 

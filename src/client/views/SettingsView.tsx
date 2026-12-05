@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { isSupabaseConfigured } from '../lib/supabase';
 
 export const SettingsView: React.FC = () => {
   const { state, updateSettings, resetToDefault, importState, language, setLanguage, t } = useApp();
@@ -176,6 +177,26 @@ export const SettingsView: React.FC = () => {
       <div className="bg-white rounded-3xl p-6 border border-[#f0e5eb] shadow-card space-y-4">
         <h3 className="text-sm font-extrabold text-[#433343]">{t.settings.integrationsTitle}</h3>
         <div className="divide-y divide-[#f6edf1] text-xs">
+          <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div className="font-bold text-[#433343]">
+                {language === 'id' ? 'Cloud Database (Supabase)' : 'Cloud Database (Supabase)'}
+              </div>
+              <div className="text-[11px] text-[#8f7d8a]">
+                {language === 'id'
+                  ? 'Menyimpan seluruh data akademik secara otomatis di cloud'
+                  : 'Automatically syncs all academic data to the cloud'}
+              </div>
+            </div>
+            <span
+              className={`self-start sm:self-auto px-2.5 py-1 rounded-full text-[10px] font-extrabold ${
+                isSupabaseConfigured ? 'bg-[#eaf7f1] text-[#348b6d]' : 'bg-[#fff2e1] text-[#b97a37]'
+              }`}
+            >
+              {isSupabaseConfigured ? t.common.connectedBadge : t.common.pendingBadge}
+            </span>
+          </div>
+
           <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <div className="font-bold text-[#433343]">{t.settings.driveStatus}</div>
