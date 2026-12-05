@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { supabase } from '../lib/supabase';
 
 export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
   isOpen,
@@ -24,7 +25,8 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
 
   // File form
   const [fileTitle, setFileTitle] = useState('');
-  const [fileUrl, setFileUrl] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   if (!isOpen) return null;
 
@@ -76,24 +78,43 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
     onClose();
   };
 
-  const handleFileSubmit = (e: React.FormEvent) => {
+  const handleFileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanUrl = fileUrl.trim();
-    if (!fileTitle.trim() || !cleanUrl) return;
-
-    if (!cleanUrl.startsWith('https://')) {
-      alert('Tautan berkas harus menggunakan protokol HTTPS (https://).');
+    if (!fileTitle.trim() || !selectedFile) return;
+    if (!supabase) {
+      alert('Supabase belum terhubung.');
       return;
     }
 
-    addFileReference({
-      title: fileTitle.trim(),
-      driveUrl: cleanUrl,
-      source: 'LINK',
-    });
-    setFileTitle('');
-    setFileUrl('');
-    onClose();
+    setUploading(true);
+    try {
+      const ext = selectedFile.name.split('.').pop() || 'bin';
+      const filePath = `uploads/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from('academic-files')
+        .upload(filePath, selectedFile);
+
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = supabase.storage
+        .from('academic-files')
+        .getPublicUrl(filePath);
+
+      addFileReference({
+        title: fileTitle.trim(),
+        driveUrl: urlData.publicUrl,
+        source: 'LINK',
+        mimeType: selectedFile.type || 'application/octet-stream',
+      });
+      setFileTitle('');
+      setSelectedFile(null);
+      onClose();
+    } catch (err) {
+      console.error('Supabase upload failed:', err);
+      alert('Gagal mengunggah berkas ke Supabase Storage.');
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
@@ -336,15 +357,19 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
             </div>
             <div>
               <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                {t.files.urlLabel} *
+                {t.files.addBtn} *
               </label>
               <input
-                type="url"
+                type="file"
                 required
-                value={fileUrl}
-                onChange={(e) => setFileUrl(e.target.value)}
-                placeholder="https://drive.google.com/..."
-                className="w-full px-3.5 py-2 rounded-xl border border-[#e9dfe5] text-xs"
+                onChange={(e) => {
+                  const f = e.target.files?.[0] || null;
+                  setSelectedFile(f);
+                  if (f && !fileTitle) {
+                    setFileTitle(f.name.replace(/\.[^/.]+$/, ''));
+                  }
+                }}
+                className="w-full px-3 py-2 rounded-xl border border-[#e9dfe5] text-xs bg-[#fcfafb] file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#faedf3] file:text-[#b34e77]"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
@@ -357,9 +382,10 @@ export const QuickAddModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d]"
+                disabled={uploading}
+                className="px-5 py-2 rounded-xl bg-[#d46e97] text-white text-xs font-bold hover:bg-[#aa456d] disabled:opacity-50"
               >
-                {t.quickAdd.saveBtn}
+                {uploading ? '...' : t.quickAdd.saveBtn}
               </button>
             </div>
           </form>
