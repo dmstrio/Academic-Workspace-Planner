@@ -115,9 +115,9 @@ export const PresentationsView: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs text-[#713f55] bg-[#fffafc] p-3 rounded-2xl border border-[#f5edf1]">
-                  <div>📅 {pres.startsAt.slice(0, 10)} ({pres.startsAt.slice(11, 16)})</div>
-                  <div>📍 {pres.location || t.presentations.location}</div>
-                  <div className="col-span-2">👥 {pres.members || t.presentations.members}</div>
+                  <div>{pres.startsAt.slice(0, 10)} ({pres.startsAt.slice(11, 16)})</div>
+                  <div>{pres.location || t.presentations.location}</div>
+                  <div className="col-span-2">{pres.members || t.presentations.members}</div>
                 </div>
 
                 {/* Preparation Checklist */}

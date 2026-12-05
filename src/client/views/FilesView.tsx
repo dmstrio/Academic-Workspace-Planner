@@ -88,7 +88,11 @@ export const FilesView: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {state.files.length === 0 ? (
           <div className="col-span-full bg-white rounded-3xl p-10 text-center border border-[#f0e5eb] shadow-card space-y-2">
-            <div className="text-2xl">📁</div>
+            <div className="w-10 h-10 rounded-xl bg-[#fae6ee] text-[#b34e77] flex items-center justify-center flex-shrink-0">
+          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+          </svg>
+        </div>
             <div className="text-sm font-bold text-[#433343]">{t.files.noFiles}</div>
             <p className="text-xs text-[#8f7d8a]">
               {t.files.privacyCardDesc}
@@ -108,7 +112,7 @@ export const FilesView: React.FC = () => {
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <div className="w-11 h-11 rounded-2xl bg-[#fff2f7] text-[#d46e97] flex items-center justify-center text-lg border border-[#fae4ed] flex-shrink-0">
-                        {isSlide ? '📊' : '📄'}
+                        <span className="text-[10px] font-extrabold text-[#b34e77]">{isSlide ? 'SLIDE' : 'DOC'}</span>
                       </div>
                       <div className="min-w-0">
                         <h4 className="text-xs font-extrabold text-[#433343] truncate">

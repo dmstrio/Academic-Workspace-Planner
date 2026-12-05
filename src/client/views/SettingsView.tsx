@@ -78,7 +78,7 @@ export const SettingsView: React.FC = () => {
             }`}
           >
             <div className="flex items-center gap-3">
-              <span className="text-2xl">🇮🇩</span>
+              <span className="w-8 h-8 rounded-xl bg-[#fae6ee] text-[#b34e77] font-extrabold text-xs flex items-center justify-center">ID</span>
               <div>
                 <div className="text-xs font-extrabold text-[#433343]">Bahasa Indonesia</div>
                 <div className="text-[11px] text-[#8f7d8a]">Tampilan dalam Bahasa Indonesia</div>
@@ -100,7 +100,7 @@ export const SettingsView: React.FC = () => {
             }`}
           >
             <div className="flex items-center gap-3">
-              <span className="text-2xl">🇬🇧</span>
+              <span className="w-8 h-8 rounded-xl bg-[#fae6ee] text-[#b34e77] font-extrabold text-xs flex items-center justify-center">EN</span>
               <div>
                 <div className="text-xs font-extrabold text-[#433343]">English (US/UK)</div>
                 <div className="text-[11px] text-[#8f7d8a]">Display in English language</div>
@@ -202,7 +202,6 @@ export const SettingsView: React.FC = () => {
         </p>
         {toastMessage && (
           <div className="p-3.5 rounded-2xl bg-[#eaf7f1] border border-[#a2dfc8] text-[#2c7a5f] text-xs font-bold flex items-center gap-2 animate-fade-in shadow-xs">
-            <span>🌸</span>
             <span>{toastMessage}</span>
           </div>
         )}

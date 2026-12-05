@@ -24,7 +24,7 @@ export const DashboardView: React.FC<{
           {t.dashboard.myAcademicSpace}
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight text-[#433343] mt-1 flex items-center gap-2">
-          {t.dashboard.hello.replace('{name}', state.settings.userName)} <span className="text-[#d46e97]">♡</span>
+          {t.dashboard.hello.replace('{name}', state.settings.userName)}
         </h1>
         <p className="text-sm text-[#8f7d8a] mt-1">
           {t.dashboard.helloSub}
@@ -147,28 +147,45 @@ export const DashboardView: React.FC<{
             onClick={() => onNavigateTab('courses')}
             className="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-[#faf6f8] hover:bg-[#faeef4] border border-[#f5e4ec] transition-colors"
           >
-            <span className="w-8 h-8 rounded-lg bg-[#fae5ef] text-[#bd5881] flex items-center justify-center text-sm shadow-2xs">📚</span>
+            <span className="w-8 h-8 rounded-lg bg-[#fae5ef] text-[#bd5881] flex items-center justify-center shadow-2xs">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 7c-2.4-1.8-5-2-9-1.6V19c4-.4 6.6-.2 9 1.6 2.4-1.8 5-2 9-1.6V5.4C17 5 14.4 5.2 12 7ZM12 7v13.6" />
+              </svg>
+            </span>
             <span className="text-[10px] font-bold text-[#433343] truncate w-full">{t.nav.courses}</span>
           </button>
           <button
             onClick={() => onNavigateTab('focus')}
             className="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-[#faf6f8] hover:bg-[#faeef4] border border-[#f5e4ec] transition-colors"
           >
-            <span className="w-8 h-8 rounded-lg bg-[#fae5ef] text-[#bd5881] flex items-center justify-center text-sm shadow-2xs">⏱️</span>
+            <span className="w-8 h-8 rounded-lg bg-[#fae5ef] text-[#bd5881] flex items-center justify-center shadow-2xs">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="13" r="9" />
+                <path d="M12 9v4l3 2M9 2h6" />
+              </svg>
+            </span>
             <span className="text-[10px] font-bold text-[#433343] truncate w-full">{t.nav.focus}</span>
           </button>
           <button
             onClick={() => onNavigateTab('files')}
             className="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-[#faf6f8] hover:bg-[#faeef4] border border-[#f5e4ec] transition-colors"
           >
-            <span className="w-8 h-8 rounded-lg bg-[#fae5ef] text-[#bd5881] flex items-center justify-center text-sm shadow-2xs">📁</span>
+            <span className="w-8 h-8 rounded-lg bg-[#fae5ef] text-[#bd5881] flex items-center justify-center shadow-2xs">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M6 2h8l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM14 2v5h5" />
+              </svg>
+            </span>
             <span className="text-[10px] font-bold text-[#433343] truncate w-full">{t.nav.files}</span>
           </button>
           <button
             onClick={() => onNavigateTab('ai')}
             className="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-[#faf6f8] hover:bg-[#faeef4] border border-[#f5e4ec] transition-colors"
           >
-            <span className="w-8 h-8 rounded-lg bg-[#fae5ef] text-[#bd5881] flex items-center justify-center text-sm shadow-2xs">✨</span>
+            <span className="w-8 h-8 rounded-lg bg-[#fae5ef] text-[#bd5881] flex items-center justify-center shadow-2xs">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" />
+              </svg>
+            </span>
             <span className="text-[10px] font-bold text-[#433343] truncate w-full">{t.nav.ai}</span>
           </button>
         </div>
@@ -314,7 +331,7 @@ export const DashboardView: React.FC<{
               <h4 className="text-sm font-extrabold text-[#433343]">{nextPresentation.title}</h4>
               <p className="text-xs text-[#8f7d8a]">{nextPresentation.topic}</p>
               <div className="text-[11px] font-bold text-[#b34e77] bg-[#fff5f9] p-2.5 rounded-xl border border-[#fae6ee]">
-                📅 {nextPresentation.startsAt.slice(0, 10)} · {nextPresentation.location}
+                {nextPresentation.startsAt.slice(0, 10)} · {nextPresentation.location}
               </div>
               <button
                 onClick={() => onNavigateTab('presentations')}

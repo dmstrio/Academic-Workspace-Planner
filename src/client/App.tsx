@@ -104,7 +104,6 @@ const MainWorkspace: React.FC = () => {
             <div className="min-w-0">
               <div className="text-base sm:text-lg font-extrabold tracking-tight text-[#433343] flex items-center gap-1.5 truncate">
                 <span>{tabTitles[currentTab] || t.nav.dashboard}</span>
-                <span className="text-[#d8759b]">♡</span>
               </div>
               <div className="text-[11px] text-[#8f7d8a] hidden sm:block truncate">
                 {language === 'id' ? 'Jumat, 24 Oktober 2026' : 'Friday, October 24, 2026'} · {state.settings.semester}

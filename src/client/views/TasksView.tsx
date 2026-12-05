@@ -129,7 +129,12 @@ export const TasksView: React.FC = () => {
       <div className="bg-white rounded-3xl border border-[#f0e5eb] shadow-card divide-y divide-[#f6edf1] overflow-hidden">
         {filteredTasks.length === 0 ? (
           <div className="p-10 text-center space-y-2">
-            <div className="text-2xl">✨</div>
+            <div className="w-10 h-10 rounded-xl bg-[#fae6ee] text-[#b34e77] flex items-center justify-center mx-auto mb-2">
+              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+              </svg>
+            </div>
             <div className="text-sm font-bold text-[#433343]">{t.tasks.noTasks}</div>
             <p className="text-xs text-[#8f7d8a]">
               {t.dashboard.noTasks}
@@ -208,7 +213,7 @@ export const TasksView: React.FC = () => {
                     )}
 
                     <span className="text-[10px] font-bold text-[#8f7d8a] bg-[#f5edf2] px-2 py-0.5 rounded-md">
-                      📅 {t.tasks.due}: {task.due.replace('T', ' ')}
+                      {t.tasks.due}: {task.due.replace('T', ' ')}
                     </span>
 
                     <span

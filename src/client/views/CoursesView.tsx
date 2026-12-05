@@ -101,15 +101,15 @@ export const CoursesView: React.FC = () => {
 
                 <div className="space-y-1.5 text-xs text-[#8f7d8a] pt-1">
                   <div className="flex items-center gap-2">
-                    <span>👩‍🏫</span>
+                    <span className="font-semibold text-[#6f5e6a]">{t.courses.lecturer}:</span>
                     <span className="truncate">{course.lecturer || t.courses.lecturer}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span>📍</span>
+                    <span className="font-semibold text-[#6f5e6a]">{t.courses.room}:</span>
                     <span className="truncate">{course.room || t.courses.room}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span>🕒</span>
+                    <span className="font-semibold text-[#6f5e6a]">{t.courses.schedule}:</span>
                     <span>{courseSchedules.length} {t.courses.schedule}</span>
                   </div>
                 </div>

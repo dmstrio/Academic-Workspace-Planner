@@ -20,11 +20,11 @@ export const Brand: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
       </div>
       {!compact && (
         <div>
-          <div className="font-extrabold text-[16px] tracking-tight text-[#433343]">
-            Aulia's academy <span className="text-[#d8759b]">♡</span>
+          <div className="font-extrabold text-[15px] tracking-tight text-[#1e293b]">
+            Aulia's Academy
           </div>
-          <div className="text-[11px] text-[#8f7d8a] font-medium tracking-tight">
-            your academic sanctuary
+          <div className="text-[11px] text-[#64748b] font-medium tracking-tight">
+            Academic Workspace
           </div>
         </div>
       )}

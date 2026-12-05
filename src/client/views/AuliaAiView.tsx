@@ -26,7 +26,7 @@ export const AuliaAiView: React.FC = () => {
           ACADEMIC ASSISTANT
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight text-[#433343] mt-1 flex items-center gap-2">
-          <span>{t.ai.title}</span> <span className="text-[#d46e97]">✨</span>
+          <span>{t.ai.title}</span>
         </h1>
         <p className="text-xs text-[#8f7d8a] mt-1">
           {t.ai.subtitle}
@@ -35,7 +35,10 @@ export const AuliaAiView: React.FC = () => {
 
       {/* Free Tier & Transparency Notice */}
       <div className="p-4 rounded-2xl bg-[#fff6fa] border border-[#f0dbe5] text-xs text-[#946f81] flex items-start gap-3">
-        <span className="text-base">🌸</span>
+        <svg className="w-4 h-4 text-[#b34e77] flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 16v-4M12 8h.01" />
+        </svg>
         <div className="leading-relaxed">
           <b>{t.ai.freeBadge}:</b> {t.ai.zeroCostNotice} {t.ai.privacyConsentRequired}
         </div>
@@ -53,7 +56,7 @@ export const AuliaAiView: React.FC = () => {
               >
                 {!isUser && (
                   <div className="w-8 h-8 rounded-xl bg-[#fae6ee] text-[#b34e77] flex items-center justify-center text-xs font-extrabold flex-shrink-0">
-                    ✨
+                    AI
                   </div>
                 )}
                 <div

@@ -243,7 +243,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                     : 'text-[#8f7d8a] hover:text-[#b34e77]'
                 }`}
               >
-                🇮🇩 ID
+                ID
               </button>
               <button
                 onClick={() => setLanguage('en')}
@@ -253,12 +253,12 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                     : 'text-[#8f7d8a] hover:text-[#b34e77]'
                 }`}
               >
-                🇬🇧 EN
+                EN
               </button>
             </div>
           </div>
           <div className="text-[10px] text-[#a4919d] text-center">
-            {t.common.appName} ♡ · {t.common.appTagline}
+            {t.common.appName} · {t.common.appTagline}
           </div>
         </div>
       </div>

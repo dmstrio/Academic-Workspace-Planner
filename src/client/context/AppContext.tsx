@@ -198,8 +198,8 @@ const getInitialSeed = (): AcademicState => {
     notifications: [
       {
         id: 'notif-1',
-        title: 'Selamat datang di Aulia\'s academy ♡',
-        message: 'Ruang tenang untuk mengelola jadwal kuliah, tugas, dan presentasimu dengan nyaman.',
+        title: 'Selamat datang di Aulia\'s Academy',
+        message: 'Ruang kerja akademik untuk mengelola jadwal kuliah, tugas, dan presentasi secara terstruktur.',
         date: new Date().toISOString(),
         read: false,
         type: 'general',
@@ -217,7 +217,7 @@ const getInitialSeed = (): AcademicState => {
       {
         id: 'msg-1',
         role: 'assistant',
-        text: 'Hai Aulia! ♡ Aku siap menemanimu belajar dan merapikan agenda kuliah. Butuh ide topik presentasi, review kerangka essay komunikasi, atau tips belajar hari ini?',
+        text: 'Halo Aulia. Saya siap membantu Anda menyusun jadwal kuliah, menentukan prioritas tugas, serta merancang kerangka presentasi atau esai komunikasi.',
         timestamp: new Date().toISOString(),
       },
     ],
@@ -412,8 +412,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       notifications: [
         {
           id: `notif-${Date.now()}`,
-          title: 'Sesi Fokus Selesai! 🎉',
-          message: `Kamu telah menyelesaikan sesi belajar ${minutes} menit. Kerja bagus! ♡`,
+          title: 'Sesi Fokus Selesai',
+          message: `Anda telah menyelesaikan sesi belajar ${minutes} menit.`,
           date: new Date().toISOString(),
           read: false,
           type: 'general',
@@ -462,8 +462,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const active = state.tasks.filter((t) => t.status !== 'Completed');
       if (active.length === 0) {
         reply = isEn
-          ? 'All your tasks are completed! Wonderful job, you can relax or prep for presentations. ♡'
-          : 'Semua tugasmu sudah selesai! Hebat sekali, kamu bisa santai atau mempersiapkan presentasi. ♡';
+          ? 'All your tasks are completed. You can review upcoming presentations or prepare for your next class.'
+          : 'Semua tugas Anda telah selesai. Anda dapat meninjau jadwal presentasi atau mempersiapkan materi kuliah berikutnya.';
       } else {
         const list = active
           .slice(0, 3)
@@ -473,8 +473,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           )
           .join('\n');
         reply = isEn
-          ? `Here are your most pressing active tasks:\n\n${list}\n\nTip: Work through High Priority items first! ✨`
-          : `Berikut daftar tugas aktif terdekat yang perlu kamu selesaikan:\n\n${list}\n\nSaran: Kerjakan yang berprioritas Tinggi lebih dahulu! ✨`;
+          ? `Here are your most pressing active tasks:\n\n${list}\n\nRecommendation: Prioritize High Priority items first.`
+          : `Berikut daftar tugas aktif terdekat yang perlu diselesaikan:\n\n${list}\n\nSaran: Kerjakan tugas dengan prioritas Tinggi terlebih dahulu.`;
       }
     } else if (
       lower.includes('jadwal') ||
@@ -502,8 +502,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     ) {
       const totalMinutes = state.focusLogs.reduce((acc, curr) => acc + curr.minutes, 0);
       reply = isEn
-        ? `Total recorded focus study time is **${totalMinutes} minutes**. Recommended: Use a 25-minute Pomodoro session with 5-minute restorative breaks to keep your energy sharp. ♡`
-        : `Total waktu fokus belajar yang tercatat adalah **${totalMinutes} menit**. Rekomendasi: Gunakan teknik Pomodoro 25 menit dengan istirahat 5 menit untuk menjaga konsentrasi. ♡`;
+        ? `Total recorded focus study time is **${totalMinutes} minutes**. Recommended: Use a 25-minute Pomodoro session with 5-minute breaks to maintain concentration.`
+        : `Total waktu fokus belajar yang tercatat adalah **${totalMinutes} menit**. Rekomendasi: Gunakan teknik Pomodoro 25 menit dengan jeda 5 menit untuk menjaga konsentrasi.`;
     }
 
     const aiMsg: ChatMessage = {

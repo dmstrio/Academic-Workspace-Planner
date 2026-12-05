@@ -8,7 +8,7 @@ export const NotificationsView: React.FC = () => {
     if ('Notification' in window) {
       const perm = await Notification.requestPermission();
       if (perm === 'granted') {
-        new Notification("Aulia's academy ♡", {
+        new Notification("Aulia's Academy", {
           body: language === 'id'
             ? 'Notifikasi browser diaktifkan! Pengingat jadwal kuliah akan muncul di sini.'
             : 'Browser notifications enabled! Academic reminders will appear here.',
@@ -76,7 +76,11 @@ export const NotificationsView: React.FC = () => {
       <div className="bg-white rounded-3xl border border-[#f0e5eb] shadow-card divide-y divide-[#f6edf1] overflow-hidden">
         {state.notifications.length === 0 ? (
           <div className="p-10 text-center space-y-2">
-            <div className="text-2xl">🔔</div>
+            <div className="w-10 h-10 rounded-xl bg-[#fae6ee] text-[#b34e77] flex items-center justify-center mx-auto mb-2">
+              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 10h18c0-2-3-3-3-10M10 21h4" />
+              </svg>
+            </div>
             <div className="text-sm font-bold text-[#433343]">{t.notifications.noNotifications}</div>
             <p className="text-xs text-[#8f7d8a]">
               {language === 'id' ? 'Semua pengingat telah dibersihkan.' : 'All reminders have been cleared.'}

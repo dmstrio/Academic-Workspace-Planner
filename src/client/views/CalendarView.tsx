@@ -175,7 +175,7 @@ export const CalendarView: React.FC = () => {
                         className="text-[8px] sm:text-[9px] font-bold px-1 sm:px-1.5 py-0.5 rounded bg-[#f4effc] text-[#8062ab] truncate"
                         title={t.title}
                       >
-                        ✓ {t.title}
+                        {t.title}
                       </div>
                     ))}
                     {dayPresentations.map((p) => (
@@ -184,12 +184,12 @@ export const CalendarView: React.FC = () => {
                         className="text-[8px] sm:text-[9px] font-bold px-1 sm:px-1.5 py-0.5 rounded bg-[#fff0df] text-[#a87739] truncate"
                         title={p.title}
                       >
-                        🎤 {p.title}
+                        {p.title}
                       </div>
                     ))}
                     {d === 24 && (
                       <div className="text-[8px] sm:text-[9px] font-bold px-1 sm:px-1.5 py-0.5 rounded bg-[#fae6ee] text-[#b34e77] truncate">
-                        📚 Komunikasi Massa (08:00)
+                        Komunikasi Massa (08:00)
                       </div>
                     )}
                   </div>
@@ -224,7 +224,7 @@ export const CalendarView: React.FC = () => {
                     <div className="text-[11px] text-[#8f7d8a]">
                       {dayName}, {s.start} - {s.end}
                     </div>
-                    <div className="text-[10px] text-[#b34e77] font-semibold mt-1">📍 {s.room}</div>
+                    <div className="text-[10px] text-[#b34e77] font-semibold mt-1">{s.room}</div>
                   </div>
                 </div>
               );
