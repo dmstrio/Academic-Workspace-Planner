@@ -5,9 +5,7 @@ import { supabase } from '../lib/supabase';
 export const FilesView: React.FC = () => {
   const { state, addFileReference, deleteFileReference, language, t } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
-  const [uploadMode, setUploadMode] = useState<'upload' | 'link'>('upload');
   const [title, setTitle] = useState('');
-  const [driveUrl, setDriveUrl] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [courseId, setCourseId] = useState('');
@@ -16,79 +14,47 @@ export const FilesView: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
-
-    if (uploadMode === 'upload') {
-      if (!selectedFile) return;
-      if (!supabase) {
-        alert(language === 'id' ? 'Supabase belum terhubung.' : 'Supabase is not connected.');
-        return;
-      }
-      setUploading(true);
-      try {
-        const ext = selectedFile.name.split('.').pop() || 'bin';
-        const filePath = `uploads/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
-        const { error: uploadError } = await supabase.storage
-          .from('academic-files')
-          .upload(filePath, selectedFile);
-
-        if (uploadError) throw uploadError;
-
-        const { data: urlData } = supabase.storage
-          .from('academic-files')
-          .getPublicUrl(filePath);
-
-        addFileReference({
-          title: title.trim(),
-          driveUrl: urlData.publicUrl,
-          courseId: courseId || undefined,
-          source: 'LINK',
-          mimeType: selectedFile.type || 'application/octet-stream',
-        });
-
-        setTitle('');
-        setSelectedFile(null);
-        setCourseId('');
-        setModalOpen(false);
-      } catch (err) {
-        console.error('Supabase upload failed:', err);
-        alert(
-          language === 'id'
-            ? 'Gagal mengunggah berkas ke Supabase Storage. Pastikan bucket academic-files sudah dibuat.'
-            : 'Failed to upload file to Supabase Storage. Ensure the academic-files bucket exists.'
-        );
-      } finally {
-        setUploading(false);
-      }
+    if (!title.trim() || !selectedFile) return;
+    if (!supabase) {
+      alert(language === 'id' ? 'Supabase belum terhubung.' : 'Supabase is not connected.');
       return;
     }
+    setUploading(true);
+    try {
+      const ext = selectedFile.name.split('.').pop() || 'bin';
+      const filePath = `uploads/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from('academic-files')
+        .upload(filePath, selectedFile);
 
-    const cleanUrl = driveUrl.trim();
-    if (!cleanUrl) return;
+      if (uploadError) throw uploadError;
 
-    if (!cleanUrl.startsWith('https://')) {
+      const { data: urlData } = supabase.storage
+        .from('academic-files')
+        .getPublicUrl(filePath);
+
+      addFileReference({
+        title: title.trim(),
+        driveUrl: urlData.publicUrl,
+        courseId: courseId || undefined,
+        source: 'LINK',
+        mimeType: selectedFile.type || 'application/octet-stream',
+      });
+
+      setTitle('');
+      setSelectedFile(null);
+      setCourseId('');
+      setModalOpen(false);
+    } catch (err) {
+      console.error('Supabase upload failed:', err);
       alert(
         language === 'id'
-          ? 'Demi keamanan privasi, tautan berkas harus menggunakan protokol HTTPS aman (https://).'
-          : 'For privacy security, links must use a secure HTTPS protocol (https://).'
+          ? 'Gagal mengunggah berkas ke Supabase Storage. Pastikan bucket academic-files sudah dibuat.'
+          : 'Failed to upload file to Supabase Storage. Ensure the academic-files bucket exists.'
       );
-      return;
+    } finally {
+      setUploading(false);
     }
-
-    addFileReference({
-      title: title.trim(),
-      driveUrl: cleanUrl,
-      courseId: courseId || undefined,
-      source: 'LINK',
-      mimeType: cleanUrl.includes('presentation')
-        ? 'application/vnd.google-apps.presentation'
-        : 'application/pdf',
-    });
-
-    setTitle('');
-    setDriveUrl('');
-    setCourseId('');
-    setModalOpen(false);
   };
 
   return (
@@ -233,32 +199,6 @@ export const FilesView: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              {/* Mode Switcher: Upload File vs URL Link */}
-              <div className="grid grid-cols-2 gap-2 p-1 bg-[#faf5f8] rounded-xl border border-[#f0e5eb]">
-                <button
-                  type="button"
-                  onClick={() => setUploadMode('upload')}
-                  className={`py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    uploadMode === 'upload'
-                      ? 'bg-white text-[#b34e77] shadow-xs'
-                      : 'text-[#8f7d8a] hover:text-[#b34e77]'
-                  }`}
-                >
-                  {language === 'id' ? 'Unggah File' : 'Upload File'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setUploadMode('link')}
-                  className={`py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    uploadMode === 'link'
-                      ? 'bg-white text-[#b34e77] shadow-xs'
-                      : 'text-[#8f7d8a] hover:text-[#b34e77]'
-                  }`}
-                >
-                  {language === 'id' ? 'Tautan URL' : 'URL Link'}
-                </button>
-              </div>
-
               <div>
                 <label className="block text-[11px] font-bold text-[#433343] mb-1">
                   {t.files.fileTitle} *
@@ -273,42 +213,23 @@ export const FilesView: React.FC = () => {
                 />
               </div>
 
-              {uploadMode === 'upload' ? (
-                <div>
-                  <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                    {language === 'id' ? 'Pilih Berkas (PDF, PPT, DOC, Gambar)' : 'Choose File (PDF, PPT, DOC, Image)'} *
-                  </label>
-                  <input
-                    type="file"
-                    required
-                    onChange={(e) => {
-                      const f = e.target.files?.[0] || null;
-                      setSelectedFile(f);
-                      if (f && !title) {
-                        setTitle(f.name.replace(/\.[^/.]+$/, ''));
-                      }
-                    }}
-                    className="w-full px-3 py-2 rounded-xl border border-[#e9dfe5] text-xs bg-[#fcfafb] file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#faedf3] file:text-[#b34e77]"
-                  />
-                </div>
-              ) : (
-                <div>
-                  <label className="block text-[11px] font-bold text-[#433343] mb-1">
-                    {t.files.urlLabel} *
-                  </label>
-                  <input
-                    type="url"
-                    required
-                    value={driveUrl}
-                    onChange={(e) => setDriveUrl(e.target.value)}
-                    placeholder="https://drive.google.com/file/d/..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#e9dfe5] text-xs focus:outline-hidden focus:border-[#d98fad] focus:ring-2 focus:ring-[#f8e6ee]"
-                  />
-                  <span className="text-[10px] text-[#8f7d8a] mt-1 block">
-                    {t.files.urlHint}
-                  </span>
-                </div>
-              )}
+              <div>
+                <label className="block text-[11px] font-bold text-[#433343] mb-1">
+                  {language === 'id' ? 'Pilih Berkas (PDF, PPT, DOC, Gambar)' : 'Choose File (PDF, PPT, DOC, Image)'} *
+                </label>
+                <input
+                  type="file"
+                  required
+                  onChange={(e) => {
+                    const f = e.target.files?.[0] || null;
+                    setSelectedFile(f);
+                    if (f && !title) {
+                      setTitle(f.name.replace(/\.[^/.]+$/, ''));
+                    }
+                  }}
+                  className="w-full px-3 py-2 rounded-xl border border-[#e9dfe5] text-xs bg-[#fcfafb] file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#faedf3] file:text-[#b34e77]"
+                />
+              </div>
 
               <div>
                 <label className="block text-[11px] font-bold text-[#433343] mb-1">

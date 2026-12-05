@@ -180,12 +180,12 @@ export const SettingsView: React.FC = () => {
           <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <div className="font-bold text-[#433343]">
-                {language === 'id' ? 'Cloud Database (Supabase)' : 'Cloud Database (Supabase)'}
+                {language === 'id' ? 'Cloud Database & Storage (Supabase)' : 'Cloud Database & Storage (Supabase)'}
               </div>
               <div className="text-[11px] text-[#8f7d8a]">
                 {language === 'id'
-                  ? 'Menyimpan seluruh data akademik secara otomatis di cloud'
-                  : 'Automatically syncs all academic data to the cloud'}
+                  ? 'Menyimpan seluruh data akademik dan berkas materi secara otomatis di cloud'
+                  : 'Automatically syncs all academic data and course files to the cloud'}
               </div>
             </div>
             <span
@@ -194,16 +194,6 @@ export const SettingsView: React.FC = () => {
               }`}
             >
               {isSupabaseConfigured ? t.common.connectedBadge : t.common.pendingBadge}
-            </span>
-          </div>
-
-          <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <div className="font-bold text-[#433343]">{t.settings.driveStatus}</div>
-              <div className="text-[11px] text-[#8f7d8a]">{t.settings.driveStatusSub}</div>
-            </div>
-            <span className="self-start sm:self-auto px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#eaf7f1] text-[#348b6d]">
-              {t.common.connectedBadge}
             </span>
           </div>
 
