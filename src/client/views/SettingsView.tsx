@@ -371,6 +371,60 @@ export const SettingsView: React.FC = () => {
                 )}
               </ol>
             </div>
+
+            {/* Cara Memasang di HP (Android & iOS) */}
+            <div className="space-y-2.5">
+              <div className="font-extrabold text-[#433343]">
+                {language === 'id' ? '3. Cara Memasang di HP & Mengaktifkan Notifikasi (Android & iOS)' : '3. Mobile Installation & Notifications (Android & iOS)'}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3.5 rounded-2xl bg-[#fcfafb] border border-[#f0e5eb] space-y-1.5">
+                  <div className="font-extrabold text-[#b34e77]">iPhone (iOS / Safari)</div>
+                  <ol className="list-decimal list-inside space-y-1 text-[11px] text-[#594253]">
+                    {language === 'id' ? (
+                      <>
+                        <li>Buka alamat website menggunakan browser <b>Safari</b>.</li>
+                        <li>Ketuk ikon <b>Share</b> (kotak dengan panah ke atas) di bagian bawah.</li>
+                        <li>Pilih <b>Add to Home Screen</b> (Tambah ke Layar Utama), lalu ketuk <b>Add</b>.</li>
+                        <li>Buka aplikasi dari ikon di Layar Utama, lalu izinkan notifikasi di menu <b>Pemberitahuan</b>.</li>
+                        <li>Untuk pengingat di layar kunci iPhone, ekspor jadwal <b>.ICS</b> dari menu <b>Kalender</b> ke Apple Calendar.</li>
+                      </>
+                    ) : (
+                      <>
+                        <li>Open the website URL using <b>Safari</b>.</li>
+                        <li>Tap the <b>Share</b> icon (square with upward arrow) at the bottom.</li>
+                        <li>Select <b>Add to Home Screen</b>, then tap <b>Add</b>.</li>
+                        <li>Open the app from your Home Screen icon and allow notifications in <b>Notifications</b>.</li>
+                        <li>For guaranteed lock-screen alerts, export <b>.ICS</b> from <b>Calendar</b> into Apple Calendar.</li>
+                      </>
+                    )}
+                  </ol>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-[#fcfafb] border border-[#f0e5eb] space-y-1.5">
+                  <div className="font-extrabold text-[#b34e77]">Android (Chrome)</div>
+                  <ol className="list-decimal list-inside space-y-1 text-[11px] text-[#594253]">
+                    {language === 'id' ? (
+                      <>
+                        <li>Buka alamat website menggunakan browser <b>Google Chrome</b>.</li>
+                        <li>Ketuk menu titik tiga di pojok kanan atas browser.</li>
+                        <li>Pilih <b>Tambahkan ke Layar Utama</b> (Add to Home Screen) atau <b>Instal Aplikasi</b>.</li>
+                        <li>Buka aplikasi dari layar utama dan ketuk <b>Izinkan</b> saat diminta izin notifikasi.</li>
+                        <li>Anda juga dapat mengekspor file <b>.ICS</b> dari menu <b>Kalender</b> ke Google Calendar.</li>
+                      </>
+                    ) : (
+                      <>
+                        <li>Open the website URL using <b>Google Chrome</b>.</li>
+                        <li>Tap the three-dot menu in the top-right corner.</li>
+                        <li>Select <b>Add to Home Screen</b> or <b>Install App</b>.</li>
+                        <li>Launch from your home screen and tap <b>Allow</b> when prompted for notifications.</li>
+                        <li>You can also export <b>.ICS</b> from <b>Calendar</b> into Google Calendar.</li>
+                      </>
+                    )}
+                  </ol>
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>
