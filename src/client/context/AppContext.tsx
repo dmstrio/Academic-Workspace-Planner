@@ -14,21 +14,10 @@ import { supabase } from '../lib/supabase';
 const WORKSPACE_ID = 'aulia-default';
 
 const getInitialSeed = (): AcademicState => {
-  const now = new Date();
-  const formatISO = (d: Date) =>
-    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const addDays = (d: Date, days: number) => {
-    const copy = new Date(d);
-    copy.setDate(copy.getDate() + days);
-    return copy;
-  };
-
-  const todayStr = formatISO(now);
-
   return {
     settings: {
       userName: 'Aulia',
-      userEmail: 'aulia@example.com',
+      userEmail: '',
       semester: 'Semester Ganjil 2026/2027',
       timezone: 'Asia/Jakarta',
       classReminder: 30,
@@ -38,190 +27,15 @@ const getInitialSeed = (): AcademicState => {
       notifEnabled: false,
       language: 'id',
     },
-    courses: [
-      {
-        id: 'c1',
-        name: 'Komunikasi Massa',
-        code: 'IK201',
-        lecturer: 'Dr. Maya Putri, M.I.Kom',
-        room: 'Gedung A · R204',
-        color: '#d8759b',
-      },
-      {
-        id: 'c2',
-        name: 'Media dan Identitas',
-        code: 'IK302',
-        lecturer: 'Dr. Nabila, M.Si',
-        room: 'Gedung B · R302',
-        color: '#a789cf',
-      },
-      {
-        id: 'c3',
-        name: 'Metodologi Penelitian Komunikasi',
-        code: 'IK405',
-        lecturer: 'Dr. Rina, M.I.Kom',
-        room: 'Gedung A · R201',
-        color: '#7d9ec4',
-      },
-      {
-        id: 'c4',
-        name: 'Public Relations & Komunikasi Digital',
-        code: 'IK310',
-        lecturer: 'Pak Adrian, M.A',
-        room: 'Gedung C · Lab Media',
-        color: '#8cbcaa',
-      },
-    ],
-    schedules: [
-      { id: 's1', courseId: 'c1', weekday: 5, start: '08:00', end: '09:40', room: 'Gedung A · R204' },
-      { id: 's2', courseId: 'c2', weekday: 5, start: '13:00', end: '14:40', room: 'Gedung B · R302' },
-      { id: 's3', courseId: 'c3', weekday: 1, start: '10:00', end: '11:40', room: 'Gedung A · R201' },
-      { id: 's4', courseId: 'c4', weekday: 3, start: '09:00', end: '10:40', room: 'Gedung C · Lab Media' },
-      { id: 's5', courseId: 'c1', weekday: 2, start: '13:00', end: '14:40', room: 'Gedung A · R204' },
-    ],
+    courses: [],
+    schedules: [],
     exceptions: [],
-    tasks: [
-      {
-        id: 't1',
-        courseId: 'c1',
-        title: 'Revisi proposal penelitian komunikasi',
-        description: 'Perbaiki tinjauan teori uses & gratification dan analisis wacana sesuai arahan dosen.',
-        due: `${formatISO(addDays(now, 1))}T23:59`,
-        priority: 'High',
-        status: 'In Progress',
-        reminderOffsetMinutes: 1440,
-        checklist: [
-          { id: 'chk-1', title: 'Cari 5 jurnal komunikasi terindeks', done: true },
-          { id: 'chk-2', title: 'Perbaiki bab 2 kerangka teoritis', done: true },
-          { id: 'chk-3', title: 'Tulis metodologi analisis wacana', done: false },
-        ],
-      },
-      {
-        id: 't2',
-        courseId: 'c2',
-        title: 'Ringkasan teori identitas digital',
-        description: 'Minimal 2 halaman mengulas konsep self-presentation di media sosial.',
-        due: `${formatISO(addDays(now, 3))}T20:00`,
-        priority: 'Medium',
-        status: 'To Do',
-        reminderOffsetMinutes: 1440,
-        checklist: [
-          { id: 'chk-4', title: 'Baca buku Erving Goffman', done: true },
-          { id: 'chk-5', title: 'Tulis draft ringkasan', done: false },
-        ],
-      },
-      {
-        id: 't3',
-        courseId: 'c4',
-        title: 'Rancangan konten kampanye digital PR',
-        description: 'Buat storytelling board dan copywriting postingan media sosial untuk advokasi publik.',
-        due: `${formatISO(addDays(now, 6))}T18:00`,
-        priority: 'Medium',
-        status: 'To Do',
-        reminderOffsetMinutes: 1440,
-      },
-      {
-        id: 't4',
-        courseId: 'c3',
-        title: 'Outline penelitian komunikasi awal',
-        description: 'Rancangan awal topik dan rumusan masalah riset media.',
-        due: `${formatISO(addDays(now, -2))}T17:00`,
-        priority: 'Low',
-        status: 'Completed',
-        completedAt: new Date().toISOString(),
-        reminderOffsetMinutes: 1440,
-      },
-    ],
-    presentations: [
-      {
-        id: 'p1',
-        courseId: 'c2',
-        title: 'Identitas dan Partisipasi Digital',
-        topic: 'Analisis Fenomena Persona Daring pada Gen Z',
-        startsAt: `${formatISO(addDays(now, 5))}T10:00`,
-        endsAt: `${formatISO(addDays(now, 5))}T11:00`,
-        location: 'Ruang 302',
-        members: 'Aulia, Alya, Rany',
-        description: 'Presentasi kelompok mengenai studi kasus self-disclosure di TikTok.',
-        status: 'Upcoming',
-        checklist: [
-          { id: 'pch-1', title: 'Kumpulkan referensi jurnal komunikasi', done: true },
-          { id: 'pch-2', title: 'Buat kerangka slide Canva', done: true },
-          { id: 'pch-3', title: 'Finalisasi materi & studi kasus', done: false },
-          { id: 'pch-4', title: 'Latihan presentasi kelompok', done: false },
-        ],
-      },
-      {
-        id: 'p2',
-        courseId: 'c1',
-        title: 'Strategi Komunikasi Krisis PR',
-        topic: 'Analisis Penanganan Krisis Komunikasi Brand di Media Sosial',
-        startsAt: `${formatISO(addDays(now, 12))}T09:00`,
-        endsAt: `${formatISO(addDays(now, 12))}T10:00`,
-        location: 'Ruang 204',
-        members: 'Aulia (Individual)',
-        description: 'Presentasi mandiri dengan bedah kasus manajemen krisis reputasi.',
-        status: 'Upcoming',
-        checklist: [
-          { id: 'pch-5', title: 'Riset kronologi kasus di media berita', done: true },
-          { id: 'pch-6', title: 'Analisis strategi public response', done: false },
-          { id: 'pch-7', title: 'Latihan presentasi & slide', done: false },
-        ],
-      },
-    ],
-    files: [
-      {
-        id: 'f1',
-        courseId: 'c1',
-        title: 'Silabus & Panduan Komunikasi Massa',
-        driveUrl: 'https://drive.google.com/file/d/example-silabus-komunikasi-massa/view',
-        mimeType: 'application/pdf',
-        source: 'LINK',
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: 'f2',
-        courseId: 'c2',
-        presentationId: 'p1',
-        title: 'Draft Slide Identitas Digital (Canva/Drive)',
-        driveUrl: 'https://drive.google.com/file/d/example-slide-identitas-digital/view',
-        mimeType: 'application/vnd.google-apps.presentation',
-        source: 'LINK',
-        createdAt: new Date().toISOString(),
-      },
-    ],
-    focusLogs: [
-      { id: 'fl-1', date: todayStr, minutes: 25, courseId: 'c1', createdAt: new Date().toISOString() },
-      { id: 'fl-2', date: formatISO(addDays(now, -1)), minutes: 50, courseId: 'c2', createdAt: new Date().toISOString() },
-      { id: 'fl-3', date: formatISO(addDays(now, -2)), minutes: 25, courseId: 'c4', createdAt: new Date().toISOString() },
-      { id: 'fl-4', date: formatISO(addDays(now, -3)), minutes: 75, courseId: 'c1', createdAt: new Date().toISOString() },
-    ],
-    notifications: [
-      {
-        id: 'notif-1',
-        title: 'Selamat datang di Aulia\'s Academy',
-        message: 'Ruang kerja akademik untuk mengelola jadwal kuliah, tugas, dan presentasi secara terstruktur.',
-        date: new Date().toISOString(),
-        read: false,
-        type: 'general',
-      },
-      {
-        id: 'notif-2',
-        title: 'Pengingat tugas besok',
-        message: 'Revisi proposal penelitian komunikasi jatuh tempo besok pukul 23:59.',
-        date: new Date(Date.now() - 3600000).toISOString(),
-        read: false,
-        type: 'task',
-      },
-    ],
-    chatHistory: [
-      {
-        id: 'msg-1',
-        role: 'assistant',
-        text: 'Halo Aulia. Saya siap membantu Anda menyusun jadwal kuliah, menentukan prioritas tugas, serta merancang kerangka presentasi atau esai komunikasi.',
-        timestamp: new Date().toISOString(),
-      },
-    ],
+    tasks: [],
+    presentations: [],
+    files: [],
+    focusLogs: [],
+    notifications: [],
+    chatHistory: [],
   };
 };
 
