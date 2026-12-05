@@ -14,3 +14,14 @@ create policy "Allow public workspace access"
   for all
   using (true)
   with check (true);
+
+-- Storage bucket for My Files (1 GB Free Tier)
+insert into storage.buckets (id, name, public)
+values ('academic-files', 'academic-files', true)
+on conflict (id) do nothing;
+
+create policy "Allow public file uploads"
+  on storage.objects
+  for all
+  using (bucket_id = 'academic-files')
+  with check (bucket_id = 'academic-files');
