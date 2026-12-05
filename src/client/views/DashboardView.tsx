@@ -341,33 +341,6 @@ export const DashboardView: React.FC<{
               </button>
             </div>
           )}
-
-          {/* Aulia AI Preview Box */}
-          <div className="bg-white rounded-3xl p-6 border border-[#f0e5eb] shadow-card space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="text-xs font-extrabold text-[#433343] flex items-center gap-1.5">
-                <svg className="w-4 h-4 text-[#d46e97]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" />
-                </svg>
-                <span>{t.ai.title}</span>
-              </div>
-              <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-[#fcecf3] text-[#ca7595]">
-                Free Tier
-              </span>
-            </div>
-            <p className="text-xs text-[#8f7d8a] leading-relaxed">
-              {t.ai.subtitle}
-            </p>
-            <button
-              onClick={() => onNavigateTab('ai')}
-              className="w-full py-2.5 rounded-xl bg-[#faedf3] text-[#ad5278] text-xs font-bold hover:bg-[#f6dce7] transition-colors flex items-center justify-center gap-2"
-            >
-              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" />
-              </svg>
-              <span>{t.ai.send} prompt →</span>
-            </button>
-          </div>
         </div>
       </div>
     </div>
