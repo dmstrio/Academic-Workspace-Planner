@@ -104,16 +104,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
       ),
     },
     {
-      id: 'ai',
-      label: t.nav.ai,
-      category: 'Productivity',
-      icon: (
-        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" />
-        </svg>
-      ),
-    },
-    {
       id: 'notifications',
       label: t.nav.notifications,
       category: 'Preferences',

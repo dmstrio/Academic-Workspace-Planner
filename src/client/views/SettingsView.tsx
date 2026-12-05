@@ -181,16 +181,6 @@ export const SettingsView: React.FC = () => {
               {t.common.readyBadge}
             </span>
           </div>
-
-          <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <div className="font-bold text-[#433343]">{t.settings.aiStatus}</div>
-              <div className="text-[11px] text-[#8f7d8a]">{t.settings.aiStatusSub}</div>
-            </div>
-            <span className="self-start sm:self-auto px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#faedf3] text-[#ad5278]">
-              {t.common.activeBadge}
-            </span>
-          </div>
         </div>
       </div>
 

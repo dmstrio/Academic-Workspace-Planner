@@ -178,15 +178,15 @@ export const DashboardView: React.FC<{
             <span className="text-[10px] font-bold text-[#433343] truncate w-full">{t.nav.files}</span>
           </button>
           <button
-            onClick={() => onNavigateTab('ai')}
+            onClick={() => onNavigateTab('insights')}
             className="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-[#faf6f8] hover:bg-[#faeef4] border border-[#f5e4ec] transition-colors"
           >
             <span className="w-8 h-8 rounded-lg bg-[#fae5ef] text-[#bd5881] flex items-center justify-center shadow-2xs">
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" />
+                <path d="M3 3v18h18M7 17v-5M12 17V7M17 17v-9" />
               </svg>
             </span>
-            <span className="text-[10px] font-bold text-[#433343] truncate w-full">{t.nav.ai}</span>
+            <span className="text-[10px] font-bold text-[#433343] truncate w-full">{t.nav.insights}</span>
           </button>
         </div>
       </div>

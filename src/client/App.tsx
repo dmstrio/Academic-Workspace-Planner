@@ -14,7 +14,6 @@ import { PresentationsView } from './views/PresentationsView';
 import { FilesView } from './views/FilesView';
 import { FocusTimerView } from './views/FocusTimerView';
 import { StudyInsightsView } from './views/StudyInsightsView';
-import { AuliaAiView } from './views/AuliaAiView';
 import { NotificationsView } from './views/NotificationsView';
 import { SettingsView } from './views/SettingsView';
 
@@ -33,7 +32,6 @@ const MainWorkspace: React.FC = () => {
     files: t.nav.files,
     focus: t.nav.focus,
     insights: t.nav.insights,
-    ai: t.nav.ai,
     notifications: t.nav.notifications,
     settings: t.nav.settings,
   };
@@ -61,8 +59,6 @@ const MainWorkspace: React.FC = () => {
         return <FocusTimerView />;
       case 'insights':
         return <StudyInsightsView />;
-      case 'ai':
-        return <AuliaAiView />;
       case 'notifications':
         return <NotificationsView />;
       case 'settings':
